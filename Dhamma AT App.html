@@ -1,0 +1,1803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dhamma AT App — Vipassana Teacher Scheduling</title>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+:root {
+  --saffron: #D4760E;
+  --saffron-dark: #A85C08;
+  --saffron-light: #FDF1E3;
+  --saffron-mid: #FAE0C0;
+  --forest: #3D6847;
+  --forest-light: #E8F2EA;
+  --forest-mid: #C8DFCb;
+  --cream: #F8F3EB;
+  --cream2: #F0E9DC;
+  --card: #FFFFFF;
+  --text: #1C1410;
+  --text2: #7A6A58;
+  --text3: #AFA090;
+  --border: #EAE2D4;
+  --border2: #DDD4C5;
+  --urgent: #C0392B;
+  --urgent-light: #FDECEA;
+  --gold: #C89000;
+  --gold-light: #FFF8E3;
+  --blue: #1A5C96;
+  --blue-light: #E6F0FA;
+  --shadow: 0 2px 12px rgba(28,20,8,0.08);
+  --shadow-lg: 0 8px 32px rgba(28,20,8,0.12);
+}
+
+body {
+  background: #2A1F14;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 20px;
+}
+
+/* ── Phone Shell ── */
+.phone-shell {
+  width: 390px;
+  height: 844px;
+  background: var(--cream);
+  border-radius: 50px;
+  overflow: hidden;
+  position: relative;
+  box-shadow: 0 0 0 12px #1a1410, 0 0 0 14px #3a2e22, var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+/* ── Status Bar ── */
+.status-bar {
+  height: 50px;
+  background: transparent;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 28px 8px;
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  pointer-events: none;
+}
+.status-bar.dark { color: var(--text); }
+.status-bar.light { color: white; }
+.status-time { font-size: 15px; font-weight: 600; }
+.status-icons { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+
+/* ── App Content ── */
+.app-content {
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+}
+
+.screen {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  background: var(--cream);
+  transition: transform 0.3s cubic-bezier(0.4,0,0.2,1), opacity 0.3s;
+}
+.screen.hidden { transform: translateX(100%); opacity: 0; pointer-events: none; }
+.screen.slide-left { transform: translateX(-30%); opacity: 0; pointer-events: none; }
+
+/* ── Home Indicator ── */
+.home-indicator {
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--cream);
+  flex-shrink: 0;
+}
+.home-indicator-bar {
+  width: 134px; height: 5px;
+  background: var(--text);
+  border-radius: 3px;
+  opacity: 0.2;
+}
+
+/* ── Bottom Nav ── */
+.bottom-nav {
+  background: rgba(255,255,255,0.95);
+  backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border);
+  display: flex;
+  padding: 8px 0 4px;
+  flex-shrink: 0;
+}
+.nav-tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 0;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.nav-tab:active { opacity: 0.6; }
+.nav-icon { font-size: 22px; line-height: 1; }
+.nav-label { font-size: 10px; font-weight: 500; color: var(--text3); }
+.nav-tab.active .nav-label { color: var(--saffron); font-weight: 700; }
+.nav-tab.active .nav-icon { filter: none; }
+
+/* ── Shared Components ── */
+.screen-header {
+  padding: 60px 20px 16px;
+  background: var(--card);
+}
+.screen-header.colored {
+  background: linear-gradient(160deg, var(--saffron-dark) 0%, var(--saffron) 100%);
+  color: white;
+}
+.header-back {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--saffron);
+  cursor: pointer;
+  margin-bottom: 10px;
+  width: fit-content;
+}
+.header-back:active { opacity: 0.6; }
+.header-title { font-size: 26px; font-weight: 800; color: var(--text); line-height: 1.2; }
+.header-title.light { color: white; }
+.header-sub { font-size: 14px; color: var(--text2); margin-top: 3px; }
+.header-sub.light { color: rgba(255,255,255,0.8); }
+
+.section-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text2);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  margin: 20px 20px 10px;
+}
+
+/* ── Cards ── */
+.card {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: var(--shadow);
+  margin: 0 20px 12px;
+}
+.card:active { transform: scale(0.98); }
+.card.clickable { cursor: pointer; transition: transform 0.1s; }
+
+/* ── Badges / Chips ── */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 20px;
+  margin: 2px;
+}
+.chip.saffron { background: var(--saffron-light); color: var(--saffron-dark); }
+.chip.forest { background: var(--forest-light); color: var(--forest); }
+.chip.gold { background: var(--gold-light); color: var(--gold); }
+.chip.blue { background: var(--blue-light); color: var(--blue); }
+.chip.urgent { background: var(--urgent-light); color: var(--urgent); }
+.chip.gray { background: var(--cream2); color: var(--text2); }
+
+.match-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 20px;
+}
+.match-badge.high { background: var(--forest-light); color: var(--forest); }
+.match-badge.mid { background: var(--blue-light); color: var(--blue); }
+.match-badge.low { background: var(--cream2); color: var(--text2); }
+
+/* ── Buttons ── */
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 700;
+  border: none;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.btn:active { transform: scale(0.96); }
+.btn.primary {
+  background: linear-gradient(135deg, var(--saffron) 0%, var(--saffron-dark) 100%);
+  color: white;
+  padding: 16px 24px;
+  font-size: 16px;
+  width: 100%;
+  box-shadow: 0 4px 16px rgba(212,118,14,0.35);
+}
+.btn.secondary {
+  background: var(--saffron-light);
+  color: var(--saffron-dark);
+  padding: 14px 24px;
+  font-size: 15px;
+  width: 100%;
+}
+.btn.forest-btn {
+  background: linear-gradient(135deg, var(--forest) 0%, #2d5236 100%);
+  color: white;
+  padding: 16px 24px;
+  font-size: 16px;
+  width: 100%;
+  box-shadow: 0 4px 16px rgba(61,104,71,0.3);
+}
+.btn.outline {
+  background: transparent;
+  border: 2px solid var(--border2);
+  color: var(--text);
+  padding: 14px 24px;
+  font-size: 15px;
+  width: 100%;
+}
+.btn.danger {
+  background: var(--urgent-light);
+  color: var(--urgent);
+  padding: 16px 24px;
+  font-size: 16px;
+  width: 100%;
+  border: 1.5px solid #F5C0BB;
+}
+.btn.sm {
+  padding: 8px 16px;
+  font-size: 13px;
+  border-radius: 10px;
+  width: auto;
+}
+
+/* ── Inputs ── */
+.input-group { margin-bottom: 14px; }
+.input-label { font-size: 12px; font-weight: 600; color: var(--text2); margin-bottom: 6px; display: block; text-transform: uppercase; letter-spacing: .04em; }
+.input-field {
+  width: 100%;
+  background: var(--cream);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 15px;
+  color: var(--text);
+  outline: none;
+}
+.input-field:focus { border-color: var(--saffron); background: white; }
+
+/* ── Divider ── */
+.divider { height: 1px; background: var(--border); margin: 4px 20px; }
+
+/* ── Status pill ── */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: 20px;
+}
+.status-pill.pending { background: var(--gold-light); color: var(--gold); }
+.status-pill.approved { background: var(--forest-light); color: var(--forest); }
+.status-pill.rejected { background: var(--urgent-light); color: var(--urgent); }
+.status-pill.confirmed { background: var(--forest-light); color: var(--forest); }
+
+/* ── Avatar ── */
+.avatar {
+  width: 44px; height: 44px; border-radius: 50%;
+  background: var(--saffron-mid);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; font-weight: 700; color: var(--saffron-dark);
+  flex-shrink: 0;
+}
+.avatar.lg { width: 72px; height: 72px; font-size: 28px; }
+.avatar.sm { width: 34px; height: 34px; font-size: 14px; }
+
+/* ── Calendar grid ── */
+.cal-grid { display: grid; grid-template-columns: repeat(6,1fr); gap: 4px; padding: 0 20px; }
+.cal-cell {
+  text-align: center; font-size: 10px; font-weight: 600;
+  padding: 5px 2px; border-radius: 8px;
+  background: var(--urgent-light); color: var(--urgent);
+}
+.cal-cell.avail { background: var(--forest-light); color: var(--forest); }
+.cal-cell.festival { background: var(--gold-light); color: var(--gold); }
+.cal-cell-label { font-size: 7px; margin-top: 1px; opacity: 0.7; }
+
+/* ── Match meter ── */
+.match-meter { height: 6px; background: var(--cream2); border-radius: 3px; overflow: hidden; margin-top: 6px; }
+.match-fill { height: 100%; border-radius: 3px; transition: width 0.5s; }
+
+/* ── Separator label ── */
+.sep-label {
+  text-align: center; font-size: 12px; color: var(--text3);
+  margin: 12px 0; position: relative;
+}
+.sep-label::before, .sep-label::after {
+  content: ''; position: absolute; top: 50%;
+  width: calc(50% - 30px); height: 1px; background: var(--border);
+}
+.sep-label::before { left: 20px; }
+.sep-label::after { right: 20px; }
+
+/* ── Lotus decorative ── */
+.lotus-bg {
+  position: absolute;
+  width: 200px; height: 200px;
+  right: -40px; bottom: -40px;
+  opacity: 0.06;
+  font-size: 180px;
+  line-height: 1;
+  pointer-events: none;
+}
+
+/* ── Notification dot ── */
+.notif-dot {
+  position: absolute;
+  top: -2px; right: -2px;
+  width: 8px; height: 8px;
+  background: var(--urgent);
+  border-radius: 50%;
+  border: 1.5px solid white;
+}
+
+/* ── Check item ── */
+.check-item {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.check-item:last-child { border-bottom: none; }
+.check-icon {
+  width: 22px; height: 22px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; flex-shrink: 0; margin-top: 1px;
+}
+.check-icon.ok { background: var(--forest-light); color: var(--forest); }
+.check-icon.fail { background: var(--urgent-light); color: var(--urgent); }
+
+/* ── Filter chips row ── */
+.filter-row { display: flex; gap: 8px; overflow-x: auto; padding: 0 20px 4px; scrollbar-width: none; }
+.filter-row::-webkit-scrollbar { display: none; }
+.filter-chip {
+  flex-shrink: 0; padding: 7px 14px; border-radius: 20px;
+  font-size: 13px; font-weight: 600; cursor: pointer;
+  border: 1.5px solid var(--border2);
+  background: white; color: var(--text2);
+  transition: all 0.15s;
+}
+.filter-chip.active { background: var(--saffron); border-color: var(--saffron); color: white; }
+.filter-chip:active { transform: scale(0.95); }
+
+/* ── Search bar ── */
+.search-bar {
+  margin: 0 20px 14px;
+  background: white;
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 16px;
+  display: flex; align-items: center; gap: 8px;
+  font-size: 14px; color: var(--text3);
+}
+
+/* ── Timeline ── */
+.timeline-item { display: flex; gap: 12px; margin-bottom: 0; }
+.timeline-line-wrap { display: flex; flex-direction: column; align-items: center; }
+.timeline-dot {
+  width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0;
+  margin-top: 3px;
+}
+.timeline-dot.done { background: var(--forest); }
+.timeline-dot.active { background: var(--saffron); box-shadow: 0 0 0 4px var(--saffron-light); }
+.timeline-dot.pending { background: var(--border2); }
+.timeline-connector { width: 2px; flex: 1; background: var(--border); min-height: 24px; }
+.timeline-connector.done { background: var(--forest-mid); }
+
+/* Page bottom padding */
+.page-pad { height: 20px; }
+</style>
+<template id="__bundler_thumbnail" data-bg-color="#2A1F14">
+  <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+    <!-- Background -->
+    <rect width="400" height="300" fill="#2A1F14"/>
+    <!-- Left phone -->
+    <rect x="60" y="30" width="110" height="195" rx="16" fill="#3A2C1A" stroke="#D4760E" stroke-width="2"/>
+    <rect x="68" y="50" width="94" height="130" rx="8" fill="#D4760E" opacity="0.3"/>
+    <rect x="68" y="50" width="94" height="40" rx="8" fill="#D4760E" opacity="0.7"/>
+    <rect x="75" y="57" width="40" height="8" rx="4" fill="white" opacity="0.9"/>
+    <rect x="75" y="70" width="60" height="6" rx="3" fill="white" opacity="0.5"/>
+    <rect x="68" y="98" width="94" height="25" rx="6" fill="white" opacity="0.1"/>
+    <rect x="68" y="128" width="94" height="25" rx="6" fill="white" opacity="0.1"/>
+    <rect x="68" y="185" width="94" height="28" rx="0" fill="#1a1410" opacity="0.5"/>
+    <circle cx="95" cy="199" r="8" fill="#D4760E" opacity="0.8"/>
+    <circle cx="118" cy="199" r="8" fill="#555" opacity="0.4"/>
+    <circle cx="141" cy="199" r="8" fill="#555" opacity="0.4"/>
+    <!-- Right phone -->
+    <rect x="230" y="30" width="110" height="195" rx="16" fill="#1A2E3A" stroke="#2A5C8A" stroke-width="2"/>
+    <rect x="238" y="50" width="94" height="130" rx="8" fill="#2A5C8A" opacity="0.3"/>
+    <rect x="238" y="50" width="94" height="40" rx="8" fill="#2A5C8A" opacity="0.7"/>
+    <rect x="245" y="57" width="45" height="8" rx="4" fill="white" opacity="0.9"/>
+    <rect x="245" y="70" width="65" height="6" rx="3" fill="white" opacity="0.5"/>
+    <rect x="238" y="98" width="94" height="25" rx="6" fill="white" opacity="0.1"/>
+    <rect x="238" y="128" width="94" height="25" rx="6" fill="white" opacity="0.1"/>
+    <rect x="238" y="185" width="94" height="28" rx="0" fill="#0a1520" opacity="0.5"/>
+    <circle cx="258" cy="199" r="6" fill="#2A5C8A" opacity="0.8"/>
+    <circle cx="275" cy="199" r="6" fill="#555" opacity="0.4"/>
+    <circle cx="292" cy="199" r="6" fill="#555" opacity="0.4"/>
+    <circle cx="309" cy="199" r="6" fill="#555" opacity="0.4"/>
+    <circle cx="320" cy="199" r="6" fill="#555" opacity="0.4"/>
+    <!-- Lotus -->
+    <text x="200" y="260" text-anchor="middle" font-size="28" fill="#D4760E" opacity="0.7">🪷</text>
+    <text x="200" y="288" text-anchor="middle" font-size="11" fill="#D4760E" opacity="0.6" font-family="sans-serif">Dhamma AT App</text>
+  </svg>
+</template>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useCallback, useRef, useContext, createContext } = React;
+
+/* ─────────────────────────────────────────
+   LANGUAGE CONTEXT
+───────────────────────────────────────── */
+const LangCtx = createContext("en");
+
+const T = {
+  en: {
+    namaste:"Namaste",
+    tagline:"Vipassana Teacher Scheduler",
+    home:"Home", courses:"Courses", applied:"Applied", profile:"Profile",
+    dashboard:"Dashboard", applications:"Applications", teachers:"Teachers",
+    calendar:"Calendar", schedule:"Auto-Schedule",
+    welcome:"Welcome back",
+    upcomingCourses:"Upcoming Courses",
+    bestMatches:"Best Matches for You",
+    matchBasis:"Based on your profile & availability",
+    openCourses:"Open Courses",
+    seekingTeachers:"courses seeking teachers",
+    sortedByMatch:"Sorted by match %",
+    applyServe:"Apply to Serve this Course 🙏",
+    myApplications:"My Applications",
+    approved:"Approved", pending:"Pending ⏳", rejected:"Not Selected",
+    applied_lbl:"Applied", underReview:"Under Review",
+    awaitingDecision:"Awaiting Decision",
+    browseMore:"Browse More Open Courses →",
+    teachingLangs:"Teaching Languages",
+    availability:"My Availability 2026",
+    authorizations:"Course Authorizations",
+    preferredCenters:"Preferred Centers",
+    editProfile:"Edit Profile & Availability",
+    signOut:"Sign Out",
+    restReminder:"Rest & Practice Reminder",
+    urgent:"Urgent — Needs Teacher",
+    recentApps:"Recent Applications",
+    seeAll:"See all →",
+    approveApp:"✓ Approve Application",
+    rejectApp:"✗ Reject with Reason",
+    backToInbox:"Back to Inbox",
+    appApproved:"Application Approved!",
+    appRejected:"Application Rejected",
+    notifyApproved:"Teacher has been notified by email. Sadhu! 🙏",
+    notifyRejected:"Teacher has been notified with reason.",
+    matchScore:"Overall Match Score",
+    eligibility:"Eligibility Check",
+    adminNotes:"Admin Notes",
+    lang_toggle:"नेपाली",
+    notifications:"Notifications",
+    autoScheduleTitle:"Auto-Schedule Draft",
+    calendarTitle:"Course Calendar",
+  },
+  np: {
+    namaste:"नमस्ते",
+    tagline:"विपस्सना शिक्षक अनुसूचक",
+    home:"गृह", courses:"पाठ्यक्रम", applied:"आवेदन", profile:"प्रोफाइल",
+    dashboard:"ड्यासबोर्ड", applications:"आवेदनहरू", teachers:"शिक्षकहरू",
+    calendar:"पात्रो", schedule:"स्वत:-तालिका",
+    welcome:"स्वागत छ",
+    upcomingCourses:"आगामी पाठ्यक्रमहरू",
+    bestMatches:"तपाईंका लागि उत्तम मिलान",
+    matchBasis:"तपाईंको प्रोफाइल र उपलब्धतामा आधारित",
+    openCourses:"खुला पाठ्यक्रमहरू",
+    seekingTeachers:"पाठ्यक्रमहरूलाई शिक्षक चाहिन्छ",
+    sortedByMatch:"मिलान % अनुसार क्रमबद्ध",
+    applyServe:"यस पाठ्यक्रममा सेवा गर्न आवेदन दिनुहोस् 🙏",
+    myApplications:"मेरा आवेदनहरू",
+    approved:"स्वीकृत", pending:"विचाराधीन ⏳", rejected:"अस्वीकृत",
+    applied_lbl:"आवेदन दिइयो", underReview:"समीक्षाधीन",
+    awaitingDecision:"निर्णयको प्रतीक्षा",
+    browseMore:"थप खुला पाठ्यक्रमहरू हेर्नुहोस् →",
+    teachingLangs:"शिक्षण भाषाहरू",
+    availability:"मेरो उपलब्धता २०२६",
+    authorizations:"पाठ्यक्रम प्राधिकरणहरू",
+    preferredCenters:"मनपर्ने केन्द्रहरू",
+    editProfile:"प्रोफाइल र उपलब्धता सम्पादन गर्नुहोस्",
+    signOut:"बाहिर निस्कनुहोस्",
+    restReminder:"विश्राम र साधना स्मरण",
+    urgent:"अत्यावश्यक — शिक्षक चाहिन्छ",
+    recentApps:"हालका आवेदनहरू",
+    seeAll:"सबै हेर्नुहोस् →",
+    approveApp:"✓ आवेदन स्वीकृत गर्नुहोस्",
+    rejectApp:"✗ कारण सहित अस्वीकार गर्नुहोस्",
+    backToInbox:"इनबक्समा फर्कनुहोस्",
+    appApproved:"आवेदन स्वीकृत भयो!",
+    appRejected:"आवेदन अस्वीकृत भयो",
+    notifyApproved:"शिक्षकलाई इमेलमा सूचना पठाइयो। साधु! 🙏",
+    notifyRejected:"शिक्षकलाई कारण सहित सूचित गरिएको छ।",
+    matchScore:"कुल मिलान स्कोर",
+    eligibility:"योग्यता जाँच",
+    adminNotes:"प्रशासक टिप्पणी",
+    lang_toggle:"English",
+    notifications:"सूचनाहरू",
+    autoScheduleTitle:"स्वत: तालिका मस्यौदा",
+    calendarTitle:"पाठ्यक्रम पात्रो",
+  }
+};
+
+/* ─────────────────────────────────────────
+   DATA
+───────────────────────────────────────── */
+const openCourses = [
+  {id:1,type:"10-Day",center:"Dhamma Shringa",city:"Kathmandu Valley, Nepal 🇳🇵",dates:"Jul 7–18, 2026",lang:["Nepali","English"],need:1,match:97,gender:"Male"},
+  {id:2,type:"10-Day",center:"Dhamma Mahavana",city:"California, USA",dates:"Aug 2–13, 2026",lang:["English","Hindi"],need:1,match:91,gender:"Female"},
+  {id:3,type:"Satipatthana Sutta",center:"Dhamma Giri",city:"Igatpuri, India",dates:"Aug 20–30, 2026",lang:["Hindi","English"],need:2,match:88,gender:"Any"},
+  {id:4,type:"Children's Anapana",center:"Dhamma Paphulla",city:"Bangalore, India",dates:"Jul 21–24, 2026",lang:["Hindi","Kannada"],need:1,match:74,gender:"Female"},
+  {id:5,type:"10-Day",center:"Dhamma Dvara",city:"Vancouver, Canada",dates:"Sep 5–16, 2026",lang:["English"],need:1,match:68,gender:"Any"},
+  {id:6,type:"10-Day",center:"Dhamma Shringa",city:"Kathmandu Valley, Nepal 🇳🇵",dates:"Oct 3–14, 2026",lang:["Nepali","English"],need:2,match:95,gender:"Female"},
+];
+
+const myApplications = [
+  {id:1,center:"Dhamma Shringa",type:"10-Day",dates:"Jul 7–18",status:"approved",applied:"Apr 20"},
+  {id:2,center:"Dhamma Giri",type:"Satipatthana Sutta",dates:"Aug 20–30",status:"pending",applied:"Apr 22"},
+  {id:3,center:"Dhamma Paphulla",type:"Children's Anapana",dates:"Jul 21–24",status:"rejected",applied:"Apr 18",reason:"Another AT confirmed before your application was reviewed."},
+];
+
+const adminApps = [
+  {id:1,name:"Asha Mehta",gender:"F",langs:["English","Nepali"],course:"Dhamma Shringa — Jul 10-day",applied:"2 days ago",match:94,courses:23,note:"Taught at Dhamma Shringa twice. Strong Nepali."},
+  {id:2,name:"Rajan Pillai",gender:"M",langs:["English","Malayalam"],course:"Dhamma Mahavana — Aug 10-day",applied:"1 day ago",match:87,courses:31,note:"Prefers India-based. Open to travel."},
+  {id:3,name:"Bhikkhu Ananda",gender:"M",langs:["English","Hindi","Nepali"],course:"Dhamma Shringa — Aug 10-day",applied:"3 days ago",match:97,courses:47,note:"Ideal — Nepali speaker, extensive Nepal experience."},
+  {id:4,name:"Sunita Rao",gender:"F",langs:["Telugu","Hindi","English"],course:"Dhamma Paphulla — Jul Children's",applied:"5 hrs ago",match:91,courses:18,note:"Very experienced. Three courses at this center."},
+];
+
+function useLang() {
+  const lang = useContext(LangCtx);
+  return (key) => T[lang][key] || T.en[key] || key;
+}
+
+/* ─────────────────────────────────────────
+   SMALL COMPONENTS
+───────────────────────────────────────── */
+function StatusBar({dark=true}) {
+  return (
+    <div className="status-bar" style={{color:dark?"var(--text)":"white"}}>
+      <span className="status-time">9:41</span>
+      <span className="status-icons">▶ ◀ ▮▮ 100%</span>
+    </div>
+  );
+}
+
+function MatchBadge({score}) {
+  const cls = score>=90?"high":score>=70?"mid":"low";
+  return <span className={`match-badge ${cls}`}>{score}% match</span>;
+}
+
+function MatchMeter({score}) {
+  const color = score>=90?"var(--forest)":score>=70?"var(--blue)":"var(--text3)";
+  return <div className="match-meter"><div className="match-fill" style={{width:`${score}%`,background:color}}></div></div>;
+}
+
+/* ─────────────────────────────────────────
+   SCREEN: LOGIN
+───────────────────────────────────────── */
+function LoginScreen({nav}) {
+  const [mode, setMode] = useState('teacher');
+  return (
+    <div className="screen" style={{background:"var(--cream)",display:"flex",flexDirection:"column",minHeight:"100%"}}>
+      <StatusBar dark={false} />
+      {/* Hero gradient */}
+      <div style={{background:"linear-gradient(160deg,#8B4A00 0%,var(--saffron) 60%,#E8A060 100%)",padding:"60px 28px 36px",position:"relative",overflow:"hidden"}}>
+        <div className="lotus-bg" style={{opacity:0.12,color:"white"}}>🪷</div>
+        <div style={{fontSize:40,marginBottom:12}}>🙏</div>
+        <div style={{fontSize:28,fontWeight:800,color:"white",lineHeight:1.2}}>Dhamma AT</div>
+        <div style={{fontSize:14,color:"rgba(255,255,255,0.85)",marginTop:4,fontFamily:"'Noto Sans Devanagari',sans-serif"}}>विपस्सना शिक्षक अनुसूचक</div>
+        <div style={{fontSize:13,color:"rgba(255,255,255,0.7)",marginTop:2}}>Vipassana Teacher Scheduler</div>
+      </div>
+
+      {/* Mode toggle */}
+      <div style={{padding:"20px 20px 0"}}>
+        <div style={{background:"var(--cream2)",borderRadius:12,padding:4,display:"flex",marginBottom:20}}>
+          {["teacher","admin"].map(m => (
+            <div key={m} onClick={()=>setMode(m)}
+              style={{flex:1,textAlign:"center",padding:"9px 0",borderRadius:9,fontSize:14,fontWeight:700,cursor:"pointer",
+                background:mode===m?"white":"transparent",
+                color:mode===m?"var(--saffron-dark)":"var(--text2)",
+                boxShadow:mode===m?"var(--shadow)":"none",
+                transition:"all 0.2s"}}>
+              {m==="teacher"?"👨‍🏫 Teacher":"🛠 Admin"}
+            </div>
+          ))}
+        </div>
+
+        <div className="input-group">
+          <label className="input-label">Email / ID</label>
+          <input className="input-field" defaultValue={mode==="teacher"?"ananda@dhamma.org.np":""} placeholder="your@email.com" />
+        </div>
+        <div className="input-group">
+          <label className="input-label">Password</label>
+          <input className="input-field" type="password" defaultValue="••••••••" />
+        </div>
+
+        <div style={{textAlign:"right",marginBottom:20}}>
+          <span style={{fontSize:13,color:"var(--saffron)",fontWeight:600,cursor:"pointer"}}>Forgot password?</span>
+        </div>
+
+        <button className="btn primary" onClick={()=>nav(mode==="teacher"?"home":"adminInbox")}>
+          {mode==="teacher"?"Continue as Teacher":"Sign in as Admin"}
+        </button>
+
+        <div style={{marginTop:14,textAlign:"center",fontSize:13,color:"var(--text3)"}}>
+          By continuing you agree to serve with <span style={{color:"var(--saffron)"}}>Dhamma</span>
+        </div>
+      </div>
+      <div className="page-pad" />
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────
+   SCREEN: HOME
+───────────────────────────────────────── */
+function HomeScreen({nav, onToggleLang}) {
+  const t = useLang();
+  return (
+    <div className="screen">
+      <StatusBar />
+      {/* Header */}
+      <div style={{background:"linear-gradient(160deg,#8B4A00 0%,var(--saffron) 100%)",padding:"56px 20px 24px",position:"relative",overflow:"hidden"}}>
+        <div style={{position:"absolute",right:-20,top:-20,fontSize:160,opacity:0.07}}>🪷</div>
+        <div style={{display:"flex",alignItems:"center",justifyContent:"space-between"}}>
+          <div>
+            <div style={{fontSize:13,color:"rgba(255,255,255,0.75)",fontFamily:"'Noto Sans Devanagari'"}}>{t("namaste")}</div>
+            <div style={{fontSize:22,fontWeight:800,color:"white"}}>Ananda Ji 🙏</div>
+            <div style={{fontSize:13,color:"rgba(255,255,255,0.75)"}}>Assistant Teacher · Nepal</div>
+          </div>
+          <div style={{display:"flex",flexDirection:"column",alignItems:"flex-end",gap:8}}>
+            <div className="avatar lg" style={{background:"rgba(255,255,255,0.2)",color:"white",fontSize:30}}>🧘</div>
+            <div onClick={onToggleLang}
+              style={{background:"rgba(255,255,255,0.2)",color:"white",padding:"4px 12px",borderRadius:20,fontSize:11,fontWeight:700,cursor:"pointer",backdropFilter:"blur(10px)",border:"1px solid rgba(255,255,255,0.3)"}}>
+              🌐 {t("lang_toggle")}
+            </div>
+          </div>
+        </div>
+        {/* Stat row */}
+        <div style={{display:"flex",gap:8,marginTop:20}}>
+          {[["47",t("courses")],["🇳🇵 3","Nepal"],["✓ 2",t("applied")]].map(([n,l]) => (
+            <div key={l} style={{flex:1,background:"rgba(255,255,255,0.15)",borderRadius:12,padding:"10px 8px",textAlign:"center",backdropFilter:"blur(10px)"}}>
+              <div style={{fontSize:18,fontWeight:800,color:"white"}}>{n}</div>
+              <div style={{fontSize:10,color:"rgba(255,255,255,0.75)",fontWeight:500}}>{l}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Upcoming */}
+      <div className="section-title">📅 {t("upcomingCourses")}</div>
+      {[
+        {type:"10-Day Course",center:"Dhamma Giri",city:"Igatpuri, India",dates:"May 12–23",status:"confirmed"},
+        {type:"Satipatthana Sutta",center:"Dhamma Pattana",city:"Mumbai, India",dates:"Jun 3–13",status:"confirmed"},
+      ].map(c => (
+        <div key={c.dates} className="card" style={{display:"flex",gap:12,alignItems:"center"}}>
+          <div style={{width:44,height:44,borderRadius:12,background:"var(--forest-light)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:20,flexShrink:0}}>🪷</div>
+          <div style={{flex:1}}>
+            <div style={{fontSize:14,fontWeight:700,color:"var(--text)"}}>{c.type}</div>
+            <div style={{fontSize:12,color:"var(--text2)"}}>{c.center} · {c.city}</div>
+            <div style={{fontSize:12,color:"var(--text3)",marginTop:1}}>📅 {c.dates}</div>
+          </div>
+          <span className="status-pill confirmed">✓ Set</span>
+        </div>
+      ))}
+
+      {/* Matched Open Courses */}
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"4px 20px 8px"}}>
+        <div className="section-title" style={{margin:0}}>⭐ {t("bestMatches")}</div>
+        <span onClick={()=>nav("courses")} style={{fontSize:13,color:"var(--saffron)",fontWeight:600,cursor:"pointer"}}>{t("seeAll")}</span>
+      </div>
+      <div style={{fontSize:12,color:"var(--text3)",padding:"0 20px 10px",fontStyle:"italic"}}>{t("matchBasis")}</div>
+
+      {openCourses.filter(c=>c.match>=88).map(c => (
+        <div key={c.id} className="card clickable" onClick={()=>nav("courseDetail",c)}
+          style={{borderLeft:`4px solid ${c.match>=95?"var(--forest)":"var(--saffron)"}`}}>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:8}}>
+            <div>
+              <div style={{fontSize:15,fontWeight:700,color:"var(--text)"}}>{c.type}</div>
+              <div style={{fontSize:13,color:"var(--text2)"}}>{c.center}</div>
+              <div style={{fontSize:12,color:"var(--text3)"}}>{c.city}</div>
+            </div>
+            <MatchBadge score={c.match} />
+          </div>
+          <div style={{display:"flex",gap:6,flexWrap:"wrap",marginBottom:8}}>
+            <span className="chip gray">📅 {c.dates}</span>
+            {c.lang.map(l=><span key={l} className="chip blue">{l}</span>)}
+            <span className="chip saffron">{c.need} AT needed</span>
+          </div>
+          <MatchMeter score={c.match} />
+        </div>
+      ))}
+
+      {/* Rest reminder */}
+      <div className="card" style={{background:"var(--gold-light)",border:"1px solid #F5E0A0"}}>
+        <div style={{fontSize:13,fontWeight:700,color:"var(--gold)",marginBottom:4}}>🌙 {t("restReminder")}</div>
+        <div style={{fontSize:12,color:"#7A6000"}}>Your last course was <strong>Mar 2026</strong>. You are now eligible to serve again. Next suggested sit: <strong>May 2026</strong>.</div>
+      </div>
+
+      <div className="page-pad" />
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────
+   SCREEN: COURSES
+───────────────────────────────────────── */
+function CoursesScreen({nav}) {
+  const [filter, setFilter] = useState("All");
+  const filters = ["All","10-Day","Satipatthana","Children's","Executive","Nepal 🇳🇵"];
+  const filtered = filter==="All" ? openCourses :
+    filter==="Nepal 🇳🇵" ? openCourses.filter(c=>c.city.includes("Nepal")) :
+    openCourses.filter(c=>c.type.includes(filter));
+  return (
+    <div className="screen">
+      <StatusBar />
+      <div style={{padding:"56px 20px 16px",background:"var(--card)"}}>
+        <div className="header-title">Open Courses</div>
+        <div className="header-sub">{openCourses.length} courses seeking teachers</div>
+      </div>
+      <div style={{background:"var(--card)",paddingBottom:12}}>
+        <div className="search-bar">
+          <span>🔍</span>
+          <span>Search center or location…</span>
+        </div>
+        <div className="filter-row">
+          {filters.map(f => (
+            <div key={f} className={`filter-chip ${filter===f?"active":""}`} onClick={()=>setFilter(f)}>{f}</div>
+          ))}
+        </div>
+      </div>
+
+      <div style={{height:8,background:"var(--cream)"}}></div>
+      <div style={{padding:"12px 20px 4px",fontSize:12,color:"var(--text3)"}}>
+        Showing {filtered.length} courses · sorted by match %
+      </div>
+
+      {filtered.map(c => (
+        <div key={c.id} className="card clickable" onClick={()=>nav("courseDetail",c)}>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:6}}>
+            <div style={{flex:1,paddingRight:10}}>
+              <div style={{display:"flex",gap:6,alignItems:"center",marginBottom:2}}>
+                <span className="chip saffron" style={{margin:0}}>{c.type}</span>
+                {c.city.includes("Nepal") && <span style={{fontSize:16}}>🇳🇵</span>}
+              </div>
+              <div style={{fontSize:15,fontWeight:700,color:"var(--text)",marginTop:4}}>{c.center}</div>
+              <div style={{fontSize:12,color:"var(--text2)"}}>{c.city}</div>
+            </div>
+            <div style={{textAlign:"right"}}>
+              <MatchBadge score={c.match} />
+              <div style={{fontSize:11,color:"var(--text3)",marginTop:3}}>{c.need} AT needed</div>
+            </div>
+          </div>
+          <div style={{display:"flex",gap:5,flexWrap:"wrap",marginBottom:8}}>
+            <span className="chip gray">📅 {c.dates}</span>
+            {c.lang.map(l=><span key={l} className="chip blue">{l}</span>)}
+          </div>
+          <MatchMeter score={c.match} />
+          <div style={{display:"flex",justifyContent:"flex-end",marginTop:10}}>
+            <button className="btn primary sm" onClick={e=>{e.stopPropagation();nav("courseDetail",c)}}>View & Apply →</button>
+          </div>
+        </div>
+      ))}
+      <div className="page-pad" />
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────
+   SCREEN: COURSE DETAIL
+───────────────────────────────────────── */
+function CourseDetailScreen({nav, course}) {
+  const [applied, setApplied] = useState(false);
+  if (!course) return null;
+  const checks = [
+    {label:"Language match",ok:true,detail:`Course: ${course.lang.join("/")} · Your languages: English, Hindi, Nepali ✓`},
+    {label:"Location preference",ok:course.city.includes("Nepal")||course.city.includes("India"),detail:`${course.city} is in your preferred regions`},
+    {label:"Rest gap",ok:true,detail:"Last taught Mar 2026 · 3+ weeks rest ✓"},
+    {label:"Course authorization",ok:true,detail:`You are authorized for ${course.type}`},
+    {label:"Availability",ok:true,detail:`Your calendar is open for ${course.dates}`},
+  ];
+  return (
+    <div className="screen" style={{background:"var(--cream)"}}>
+      <StatusBar dark={false} />
+      {/* Hero */}
+      <div style={{background:"linear-gradient(160deg,#2C4A30 0%,var(--forest) 100%)",padding:"56px 20px 24px",position:"relative",overflow:"hidden"}}>
+        <div style={{position:"absolute",right:-10,top:-10,fontSize:140,opacity:0.08}}>🪷</div>
+        <div onClick={()=>nav("courses")} style={{display:"flex",alignItems:"center",gap:5,color:"rgba(255,255,255,0.8)",fontSize:13,fontWeight:500,cursor:"pointer",marginBottom:14}}>
+          ← Back to courses
+        </div>
+        <div style={{fontSize:13,color:"rgba(255,255,255,0.7)"}}>{course.type}</div>
+        <div style={{fontSize:22,fontWeight:800,color:"white",lineHeight:1.2}}>{course.center}</div>
+        <div style={{fontSize:14,color:"rgba(255,255,255,0.8)",marginTop:2}}>{course.city}</div>
+        <div style={{marginTop:14,display:"flex",gap:8,flexWrap:"wrap"}}>
+          <MatchBadge score={course.match} />
+          <span style={{background:"rgba(255,255,255,0.2)",color:"white",padding:"3px 10px",borderRadius:20,fontSize:12,fontWeight:600}}>{course.need} AT needed</span>
+        </div>
+      </div>
+
+      {/* Info card */}
+      <div className="card" style={{margin:"16px 20px 0"}}>
+        {[
+          ["📅 Dates",course.dates],
+          ["🗣 Languages",course.lang.join(", ")],
+          ["👤 Gender",course.gender],
+          ["📍 Location",course.city],
+          ["🎓 Course Type",course.type],
+        ].map(([k,v]) => (
+          <div key={k} style={{display:"flex",justifyContent:"space-between",padding:"10px 0",borderBottom:"1px solid var(--border)"}}>
+            <span style={{fontSize:13,color:"var(--text2)",fontWeight:500}}>{k}</span>
+            <span style={{fontSize:13,fontWeight:600,color:"var(--text)",textAlign:"right",maxWidth:"55%"}}>{v}</span>
+          </div>
+        ))}
+      </div>
+
+      {/* Eligibility */}
+      <div className="section-title">Your Eligibility Check</div>
+      <div className="card" style={{margin:"0 20px"}}>
+        {checks.map(c => (
+          <div key={c.label} className="check-item">
+            <div className={`check-icon ${c.ok?"ok":"fail"}`}>{c.ok?"✓":"✗"}</div>
+            <div>
+              <div style={{fontSize:13,fontWeight:700,color:"var(--text)"}}>{c.label}</div>
+              <div style={{fontSize:11,color:"var(--text2)",marginTop:2}}>{c.detail}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Apply */}
+      <div style={{padding:"20px 20px 12px"}}>
+        {applied ? (
+          <div style={{background:"var(--forest-light)",border:"1.5px solid var(--forest-mid)",borderRadius:14,padding:"16px",textAlign:"center"}}>
+            <div style={{fontSize:22,marginBottom:6}}>✅</div>
+            <div style={{fontSize:15,fontWeight:700,color:"var(--forest)"}}>Application Submitted!</div>
+            <div style={{fontSize:12,color:"var(--text2)",marginTop:4}}>The admin will review and notify you. Sadhu! 🙏</div>
+          </div>
+        ) : (
+          <>
+            <button className="btn primary" onClick={()=>setApplied(true)}>
+              Apply to Serve this Course 🙏
+            </button>
+            <div style={{marginTop:8,fontSize:11,color:"var(--text3)",textAlign:"center"}}>
+              Your profile will be shared with the center coordinator
+            </div>
+          </>
+        )}
+      </div>
+      <div className="page-pad" />
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────
+   SCREEN: MY APPLICATIONS
+───────────────────────────────────────── */
+function ApplicationsScreen({nav}) {
+  const statusColor = {approved:"forest",pending:"gold",rejected:"urgent"};
+  const statusLabel = {approved:"✓ Approved",pending:"⏳ Pending",rejected:"✗ Not Selected"};
+  return (
+    <div className="screen">
+      <StatusBar />
+      <div style={{padding:"56px 20px 16px",background:"var(--card)"}}>
+        <div className="header-title">My Applications</div>
+        <div className="header-sub">{myApplications.length} applications · {myApplications.filter(a=>a.status==="approved").length} approved</div>
+      </div>
+      <div style={{height:8,background:"var(--cream)"}}></div>
+
+      {myApplications.map((a,i) => (
+        <div key={a.id} className="card" style={{borderLeft:`4px solid ${a.status==="approved"?"var(--forest)":a.status==="pending"?"var(--saffron)":"var(--border2)"}`}}>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:8}}>
+            <div>
+              <div style={{fontSize:15,fontWeight:700,color:"var(--text)"}}>{a.center}</div>
+              <div style={{fontSize:12,color:"var(--text2)"}}>{a.type} · {a.dates}</div>
+              <div style={{fontSize:11,color:"var(--text3)",marginTop:2}}>Applied {a.applied}</div>
+            </div>
+            <span className={`status-pill ${a.status}`}>{statusLabel[a.status]}</span>
+          </div>
+
+          {/* Timeline */}
+          <div style={{padding:"8px 0 0"}}>
+            {[
+              {label:"Applied",done:true},
+              {label:"Under Review",done:a.status!=="pending",active:a.status==="pending"},
+              {label:a.status==="approved"?"Approved ✓":a.status==="rejected"?"Not Selected":"Awaiting Decision",done:a.status==="approved",active:false,rejected:a.status==="rejected"},
+            ].map((step,si,arr) => (
+              <div key={step.label} className="timeline-item">
+                <div className="timeline-line-wrap">
+                  <div className={`timeline-dot ${step.done?"done":step.active?"active":"pending"}`} style={step.rejected?{background:"var(--urgent)"}:{}}></div>
+                  {si<arr.length-1 && <div className={`timeline-connector ${step.done?"done":""}`}></div>}
+                </div>
+                <div style={{paddingBottom:si<arr.length-1?14:0}}>
+                  <div style={{fontSize:12,fontWeight:600,color:step.active?"var(--saffron)":step.rejected?"var(--urgent)":step.done?"var(--forest)":"var(--text3)"}}>{step.label}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {a.status==="rejected" && a.reason && (
+            <div style={{background:"var(--urgent-light)",borderRadius:10,padding:"10px 12px",marginTop:8}}>
+              <div style={{fontSize:11,fontWeight:700,color:"var(--urgent)",marginBottom:2}}>Reason:</div>
+              <div style={{fontSize:12,color:"var(--urgent)"}}>{a.reason}</div>
+            </div>
+          )}
+        </div>
+      ))}
+
+      {/* Apply more CTA */}
+      <div style={{padding:"8px 20px"}}>
+        <button className="btn secondary" onClick={()=>nav("courses")}>Browse More Open Courses →</button>
+      </div>
+      <div className="page-pad" />
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────
+   SCREEN: PROFILE
+───────────────────────────────────────── */
+function ProfileScreen({nav}) {
+  const months = [["Jan",0],["Feb",0],["Mar",1],["Apr",1],["May","f"],["Jun",0],["Jul",1],["Aug",1],["Sep",0],["Oct","f"],["Nov","f"],["Dec",0]];
+  return (
+    <div className="screen">
+      <StatusBar />
+      {/* Profile hero */}
+      <div style={{background:"linear-gradient(160deg,#8B4A00,var(--saffron))",padding:"56px 20px 24px",textAlign:"center",position:"relative",overflow:"hidden"}}>
+        <div style={{position:"absolute",right:-20,bottom:-30,fontSize:160,opacity:0.06}}>🧘</div>
+        <div className="avatar lg" style={{margin:"0 auto 12px",background:"rgba(255,255,255,0.2)",color:"white",fontSize:32}}>🧘</div>
+        <div style={{fontSize:20,fontWeight:800,color:"white"}}>Bhikkhu Ananda</div>
+        <div style={{fontSize:13,color:"rgba(255,255,255,0.8)",marginTop:2}}>Assistant Teacher since 2014</div>
+        <div style={{display:"flex",justifyContent:"center",gap:6,marginTop:10,flexWrap:"wrap"}}>
+          <span style={{background:"rgba(255,255,255,0.2)",color:"white",padding:"3px 10px",borderRadius:20,fontSize:11,fontWeight:600}}>Male AT</span>
+          <span style={{background:"rgba(255,255,255,0.2)",color:"white",padding:"3px 10px",borderRadius:20,fontSize:11,fontWeight:600}}>47 courses</span>
+          <span style={{background:"rgba(255,255,255,0.2)",color:"white",padding:"3px 10px",borderRadius:20,fontSize:11,fontWeight:600}}>Nepal 🇳🇵</span>
+        </div>
+      </div>
+
+      {/* Languages */}
+      <div className="section-title">🗣 Teaching Languages</div>
+      <div className="card" style={{margin:"0 20px"}}>
+        {[["Nepali (नेपाली)","primary","🇳🇵"],["English","primary","🌐"],["Hindi","primary","🇮🇳"],["Gujarati","secondary","🇮🇳"]].map(([l,t,f]) => (
+          <div key={l} style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"10px 0",borderBottom:"1px solid var(--border)"}}>
+            <div style={{display:"flex",alignItems:"center",gap:8}}>
+              <span style={{fontSize:18}}>{f}</span>
+              <span style={{fontSize:14,fontWeight:600,color:"var(--text)"}}>{l}</span>
+            </div>
+            <span className={`chip ${t==="primary"?"forest":"gray"}`}>{t==="primary"?"Primary ★":"Secondary"}</span>
+          </div>
+        ))}
+      </div>
+
+      {/* Availability calendar */}
+      <div className="section-title">📅 My Availability 2026</div>
+      <div style={{padding:"0 0 4px"}}>
+        <div className="cal-grid">
+          {months.map(([m,a]) => (
+            <div key={m} className={`cal-cell ${a===1?"avail":a==="f"?"festival":""}`}>
+              <div>{m}</div>
+              {a==="f"&&<div className="cal-cell-label">🎑</div>}
+            </div>
+          ))}
+        </div>
+        <div style={{display:"flex",gap:10,padding:"10px 20px 0",flexWrap:"wrap"}}>
+          {[["var(--forest-light)","var(--forest)","Available"],["var(--urgent-light)","var(--urgent)","Unavailable"],["var(--gold-light)","var(--gold)","Festival 🎑"]].map(([bg,col,label])=>(
+            <div key={label} style={{display:"flex",alignItems:"center",gap:5}}>
+              <div style={{width:10,height:10,borderRadius:2,background:bg,border:`1px solid ${col}`}}></div>
+              <span style={{fontSize:10,color:"var(--text2)"}}>{label}</span>
+            </div>
+          ))}
+        </div>
+        <div style={{padding:"6px 20px 0",fontSize:11,color:"var(--text3)"}}>🎑 Festival blocks: Buddha Jayanti (May), Dashain (Oct), Tihar (Nov)</div>
+      </div>
+
+      {/* Course authorizations */}
+      <div className="section-title">🎓 Course Authorizations</div>
+      <div className="card" style={{margin:"0 20px"}}>
+        <div style={{display:"flex",flexWrap:"wrap",gap:6}}>
+          {["10-Day","Satipatthana Sutta","Children's Anapana","Teen Courses","Executive"].map(t=>(
+            <span key={t} className="chip forest">{t}</span>
+          ))}
+        </div>
+      </div>
+
+      {/* Preferred centers */}
+      <div className="section-title">📍 Preferred Centers</div>
+      <div className="card" style={{margin:"0 20px"}}>
+        {[{region:"Nepal 🇳🇵",c:"Dhamma Shringa, Kathmandu",rank:1},{region:"India",c:"Dhamma Giri · Dhamma Pattana",rank:2},{region:"North America",c:"Dhamma Mahavana · Dhamma Suttama",rank:3}].map(x=>(
+          <div key={x.region} style={{display:"flex",alignItems:"flex-start",gap:10,padding:"10px 0",borderBottom:"1px solid var(--border)"}}>
+            <div style={{width:22,height:22,borderRadius:50,background:"var(--saffron-light)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:11,fontWeight:700,color:"var(--saffron)",flexShrink:0}}>{x.rank}</div>
+            <div>
+              <div style={{fontSize:13,fontWeight:700,color:"var(--text)"}}>{x.region}</div>
+              <div style={{fontSize:12,color:"var(--text2)"}}>{x.c}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Settings */}
+      <div style={{padding:"20px 20px 8px"}}>
+        <button className="btn outline">Edit Profile & Availability</button>
+      </div>
+      <div style={{padding:"0 20px 8px"}}>
+        <button className="btn outline" onClick={()=>nav("login")} style={{color:"var(--urgent)",borderColor:"#F5C0BB"}}>Sign Out</button>
+      </div>
+      <div className="page-pad" />
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────
+   SCREEN: ADMIN INBOX
+───────────────────────────────────────── */
+function AdminInboxScreen({nav}) {
+  const [tab, setTab] = useState("pending");
+  const apps = adminApps.filter(a=>tab==="pending"?true:false);
+  return (
+    <div className="screen">
+      <StatusBar />
+      <div style={{padding:"56px 20px 16px",background:"var(--card)"}}>
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start"}}>
+          <div>
+            <div style={{fontSize:13,color:"var(--text3)",fontWeight:500}}>Admin Panel</div>
+            <div className="header-title">Applications</div>
+          </div>
+          <div style={{position:"relative"}}>
+            <div style={{width:40,height:40,borderRadius:12,background:"var(--saffron-light)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:20}}>🔔</div>
+            <div className="notif-dot"></div>
+          </div>
+        </div>
+        {/* Summary chips */}
+        <div style={{display:"flex",gap:8,marginTop:14}}>
+          {[["4","Pending","var(--gold)","var(--gold-light)"],["2","Urgent","var(--urgent)","var(--urgent-light)"],["18","This Month","var(--forest)","var(--forest-light)"]].map(([n,l,c,bg])=>(
+            <div key={l} style={{flex:1,background:bg,borderRadius:12,padding:"10px 8px",textAlign:"center"}}>
+              <div style={{fontSize:18,fontWeight:800,color:c}}>{n}</div>
+              <div style={{fontSize:10,fontWeight:600,color:c,opacity:0.8}}>{l}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+      {/* Tabs */}
+      <div style={{background:"var(--card)",padding:"0 20px 12px",display:"flex",gap:0,borderBottom:"2px solid var(--border)"}}>
+        {["pending","approved","rejected"].map(t => (
+          <div key={t} onClick={()=>setTab(t)}
+            style={{flex:1,textAlign:"center",padding:"10px 0",fontSize:13,fontWeight:700,cursor:"pointer",
+              borderBottom:`2px solid ${tab===t?"var(--saffron)":"transparent"}`,
+              marginBottom:-2,
+              color:tab===t?"var(--saffron)":"var(--text2)",
+              transition:"all 0.15s",
+              textTransform:"capitalize"}}>
+            {t}
+          </div>
+        ))}
+      </div>
+
+      <div style={{height:8,background:"var(--cream)"}}></div>
+
+      {adminApps.map(a => (
+        <div key={a.id} className="card clickable" onClick={()=>nav("adminReview",a)}
+          style={{borderLeft:`4px solid ${a.match>=95?"var(--forest)":a.match>=85?"var(--saffron)":"var(--text3)"}`}}>
+          <div style={{display:"flex",gap:10,alignItems:"flex-start"}}>
+            <div className="avatar sm" style={{background:"var(--saffron-mid)",color:"var(--saffron-dark)",fontSize:13}}>{a.name[0]}</div>
+            <div style={{flex:1}}>
+              <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start"}}>
+                <div style={{fontSize:14,fontWeight:700,color:"var(--text)"}}>{a.name}</div>
+                <MatchBadge score={a.match} />
+              </div>
+              <div style={{fontSize:12,color:"var(--text2)",marginTop:1}}>{a.course}</div>
+              <div style={{display:"flex",gap:5,marginTop:5,flexWrap:"wrap"}}>
+                {a.langs.map(l=><span key={l} className="chip blue">{l}</span>)}
+                <span className="chip gray">{a.courses} courses</span>
+              </div>
+              <div style={{fontSize:11,color:"var(--text3)",marginTop:5}}>Applied {a.applied}</div>
+            </div>
+          </div>
+          <div style={{display:"flex",gap:8,marginTop:10}}>
+            <button className="btn forest-btn sm" style={{flex:1}} onClick={e=>{e.stopPropagation();}}>✓ Approve</button>
+            <button className="btn danger sm" style={{flex:1}} onClick={e=>{e.stopPropagation();}}>✗ Reject</button>
+            <button className="btn outline sm" style={{flex:1,borderColor:"var(--border2)"}} onClick={e=>{e.stopPropagation();nav("adminReview",a);}}>Review →</button>
+          </div>
+        </div>
+      ))}
+      <div style={{padding:"8px 20px"}}>
+        <button className="btn outline" onClick={()=>nav("login")}>← Back to Login</button>
+      </div>
+      <div className="page-pad" />
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────
+   SCREEN: ADMIN REVIEW
+───────────────────────────────────────── */
+function AdminReviewScreen({nav, application}) {
+  const [decision, setDecision] = useState(null);
+  if (!application) return null;
+  const a = application;
+  const checks = [
+    {label:"Language match",ok:a.langs.includes("Nepali")||a.langs.includes("English"),detail:`Course language vs. teacher: ${a.langs.join(", ")}`},
+    {label:"Location preference",ok:true,detail:"Teacher has Nepal in preferred regions"},
+    {label:"Rest gap",ok:true,detail:"Last taught Feb 2026 · sufficient rest ✓"},
+    {label:"Match score",ok:a.match>=85,detail:`${a.match}% overall compatibility`},
+    {label:"Gender match",ok:true,detail:"Matches course gender requirement"},
+  ];
+  return (
+    <div className="screen" style={{background:"var(--cream)"}}>
+      <StatusBar dark={false} />
+      <div style={{background:"linear-gradient(160deg,#1A3A5C,var(--blue))",padding:"56px 20px 24px",position:"relative",overflow:"hidden"}}>
+        <div style={{position:"absolute",right:-20,top:-20,fontSize:140,opacity:0.07}}>🪷</div>
+        <div onClick={()=>nav("adminInbox")} style={{color:"rgba(255,255,255,0.8)",fontSize:13,fontWeight:500,cursor:"pointer",marginBottom:14}}>← Applications Inbox</div>
+        <div style={{display:"flex",gap:12,alignItems:"center"}}>
+          <div className="avatar lg" style={{background:"rgba(255,255,255,0.2)",color:"white",fontSize:26}}>{a.name[0]}</div>
+          <div>
+            <div style={{fontSize:20,fontWeight:800,color:"white"}}>{a.name}</div>
+            <div style={{fontSize:13,color:"rgba(255,255,255,0.75)"}}>Assistant Teacher · {a.courses} courses</div>
+            <div style={{display:"flex",gap:6,marginTop:8,flexWrap:"wrap"}}>
+              {a.langs.map(l=><span key={l} style={{background:"rgba(255,255,255,0.2)",color:"white",padding:"2px 9px",borderRadius:20,fontSize:11,fontWeight:600}}>{l}</span>)}
+            </div>
+          </div>
+        </div>
+        <div style={{marginTop:14,background:"rgba(255,255,255,0.15)",borderRadius:12,padding:"12px 14px",backdropFilter:"blur(10px)"}}>
+          <div style={{fontSize:11,color:"rgba(255,255,255,0.7)",fontWeight:600,textTransform:"uppercase",letterSpacing:".05em",marginBottom:3}}>Applying for</div>
+          <div style={{fontSize:14,fontWeight:700,color:"white"}}>{a.course}</div>
+        </div>
+      </div>
+
+      {/* Match Score */}
+      <div className="card" style={{margin:"16px 20px 0",textAlign:"center"}}>
+        <div style={{fontSize:13,fontWeight:600,color:"var(--text2)",marginBottom:8}}>Overall Match Score</div>
+        <div style={{fontSize:48,fontWeight:800,color:a.match>=90?"var(--forest)":"var(--saffron)"}}>{a.match}%</div>
+        <MatchMeter score={a.match} />
+        <div style={{fontSize:12,color:"var(--text3)",marginTop:6}}>{a.match>=90?"Excellent match 🌟":a.match>=80?"Good match":"Fair match"}</div>
+      </div>
+
+      {/* Eligibility */}
+      <div className="section-title">Eligibility Check</div>
+      <div className="card" style={{margin:"0 20px"}}>
+        {checks.map(c=>(
+          <div key={c.label} className="check-item">
+            <div className={`check-icon ${c.ok?"ok":"fail"}`}>{c.ok?"✓":"✗"}</div>
+            <div>
+              <div style={{fontSize:13,fontWeight:700,color:"var(--text)"}}>{c.label}</div>
+              <div style={{fontSize:11,color:"var(--text2)",marginTop:1}}>{c.detail}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Admin note */}
+      <div className="section-title">Admin Notes</div>
+      <div className="card" style={{margin:"0 20px",background:"var(--gold-light)",border:"1px solid #F5E0A0"}}>
+        <div style={{fontSize:13,color:"var(--text)",fontStyle:"italic",lineHeight:1.5}}>"{a.note}"</div>
+      </div>
+
+      {/* Decision */}
+      {!decision ? (
+        <div style={{padding:"20px 20px 12px",display:"flex",flexDirection:"column",gap:10}}>
+          <button className="btn forest-btn" onClick={()=>setDecision("approved")}>
+            ✓ Approve Application
+          </button>
+          <button className="btn danger" onClick={()=>setDecision("rejected")}>
+            ✗ Reject with Reason
+          </button>
+        </div>
+      ) : (
+        <div style={{padding:"20px 20px 12px"}}>
+          <div style={{background:decision==="approved"?"var(--forest-light)":"var(--urgent-light)",border:`1.5px solid ${decision==="approved"?"var(--forest-mid)":"#F5C0BB"}`,borderRadius:14,padding:16,textAlign:"center"}}>
+            <div style={{fontSize:28,marginBottom:6}}>{decision==="approved"?"✅":"❌"}</div>
+            <div style={{fontSize:15,fontWeight:700,color:decision==="approved"?"var(--forest)":"var(--urgent)"}}>
+              {decision==="approved"?"Application Approved!":"Application Rejected"}
+            </div>
+            <div style={{fontSize:12,color:"var(--text2)",marginTop:4}}>
+              {decision==="approved"?"Teacher has been notified by email. Sadhu! 🙏":"Teacher has been notified with reason."}
+            </div>
+            <button className="btn outline sm" style={{margin:"12px auto 0",display:"block"}} onClick={()=>nav("adminInbox")}>
+              Back to Inbox
+            </button>
+          </div>
+        </div>
+      )}
+      <div className="page-pad" />
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────
+   SCREEN: ADMIN DASHBOARD
+───────────────────────────────────────── */
+function AdminDashboardScreen({nav}) {
+  const urgent = [
+    {name:"10-Day",center:"Dhamma Shringa, Kathmandu 🇳🇵",dates:"May 5–16",days:11,need:"Nepali-speaking AT"},
+    {name:"10-Day",center:"Dhamma Sota, New England",dates:"May 10–21",days:16,need:"Female AT"},
+    {name:"Children's Anapana",center:"Dhamma Shringa 🇳🇵",dates:"May 18–21",days:24,need:"Nepali/English AT"},
+  ];
+  return (
+    <div className="screen">
+      <StatusBar />
+      <div style={{background:"linear-gradient(160deg,#1A3A5C,#2A5C8A)",padding:"56px 20px 24px",position:"relative",overflow:"hidden"}}>
+        <div style={{position:"absolute",right:-20,top:-10,fontSize:160,opacity:0.07}}>🛠</div>
+        <div style={{fontSize:13,color:"rgba(255,255,255,0.7)",fontFamily:"'Noto Sans Devanagari'"}}>व्यवस्थापक</div>
+        <div style={{fontSize:22,fontWeight:800,color:"white"}}>Admin Dashboard</div>
+        <div style={{fontSize:13,color:"rgba(255,255,255,0.7)"}}>Dhamma Shringa · Nepal Region</div>
+        <div style={{display:"flex",gap:8,marginTop:16}}>
+          {[["4","Pending Apps","var(--gold)"],["6","Unscheduled","var(--urgent)"],["138","Active ATs","white"]].map(([n,l,c])=>(
+            <div key={l} style={{flex:1,background:"rgba(255,255,255,0.15)",borderRadius:12,padding:"10px 8px",textAlign:"center",backdropFilter:"blur(10px)"}}>
+              <div style={{fontSize:18,fontWeight:800,color:c}}>{n}</div>
+              <div style={{fontSize:9,color:"rgba(255,255,255,0.7)",fontWeight:500,marginTop:1}}>{l}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Quick actions */}
+      <div style={{padding:"14px 20px 0",display:"flex",gap:10}}>
+        <button className="btn forest-btn sm" style={{flex:1,padding:"11px 8px",fontSize:12}} onClick={()=>nav("adminInbox")}>📨 Applications</button>
+        <button className="btn primary sm" style={{flex:1,padding:"11px 8px",fontSize:12}} onClick={()=>nav("adminDirectory")}>👥 Directory</button>
+        <button className="btn outline sm" style={{flex:1,padding:"11px 8px",fontSize:12}} onClick={()=>nav("adminAutoSchedule")}>⚡ Auto-Schedule</button>
+      </div>
+
+      {/* Urgent courses */}
+      <div className="section-title">🔴 Urgent — Needs Teacher</div>
+      {urgent.map(c=>(
+        <div key={c.center} className="card" style={{borderLeft:"4px solid var(--urgent)"}}>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:6}}>
+            <div style={{flex:1,paddingRight:8}}>
+              <div style={{fontSize:14,fontWeight:700,color:"var(--text)"}}>{c.name}</div>
+              <div style={{fontSize:12,color:"var(--text2)"}}>{c.center}</div>
+              <div style={{fontSize:11,color:"var(--text3)",marginTop:1}}>📅 {c.dates}</div>
+            </div>
+            <div style={{textAlign:"right",flexShrink:0}}>
+              <div style={{fontSize:13,fontWeight:800,color:"var(--urgent)"}}>{c.days}d left</div>
+            </div>
+          </div>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+            <span className="chip urgent">Needs: {c.need}</span>
+            <button className="btn primary sm">Assign AT</button>
+          </div>
+        </div>
+      ))}
+
+      {/* Recent applications */}
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"4px 20px 8px"}}>
+        <div className="section-title" style={{margin:0}}>📨 Recent Applications</div>
+        <span onClick={()=>nav("adminInbox")} style={{fontSize:13,color:"var(--saffron)",fontWeight:600,cursor:"pointer"}}>See all →</span>
+      </div>
+      {adminApps.slice(0,2).map(a=>(
+        <div key={a.id} className="card clickable" onClick={()=>nav("adminReview",a)} style={{display:"flex",gap:10,alignItems:"center"}}>
+          <div className="avatar sm">{a.name[0]}</div>
+          <div style={{flex:1}}>
+            <div style={{fontSize:13,fontWeight:700,color:"var(--text)"}}>{a.name}</div>
+            <div style={{fontSize:11,color:"var(--text2)"}}>{a.course}</div>
+          </div>
+          <MatchBadge score={a.match} />
+        </div>
+      ))}
+
+      {/* Notifications shortcut */}
+      <div style={{padding:"0 20px 8px"}}>
+        <div className="card clickable" onClick={()=>nav("adminNotifications")} style={{display:"flex",alignItems:"center",gap:12,background:"var(--blue-light)",border:"1px solid #BDD4EE"}}>
+          <div style={{fontSize:22}}>📧</div>
+          <div style={{flex:1}}>
+            <div style={{fontSize:13,fontWeight:700,color:"var(--blue)"}}>Notification Center</div>
+            <div style={{fontSize:11,color:"var(--text2)"}}>View & resend teacher emails · Toggle Nepali</div>
+          </div>
+          <span style={{color:"var(--blue)",fontSize:16}}>›</span>
+        </div>
+      </div>
+      <div className="page-pad" />
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────
+   SCREEN: ADMIN TEACHER DIRECTORY
+───────────────────────────────────────── */
+function AdminDirectoryScreen({nav}) {
+  const [search, setSearch] = useState("");
+  const [filterLang, setFilterLang] = useState("All");
+  const teachers = [
+    {name:"Bhikkhu Ananda",gender:"M",langs:["Nepali","English","Hindi"],regions:["Nepal","India","N.America"],types:"10-Day, Satip., Children's",total:47,avail:true,flag:"🇳🇵"},
+    {name:"Asha Mehta",gender:"F",langs:["Nepali","English"],regions:["Nepal","India"],types:"10-Day",total:23,avail:true,flag:"🇳🇵"},
+    {name:"Rajan Pillai",gender:"M",langs:["English","Malayalam"],regions:["India"],types:"10-Day, Satip.",total:31,avail:false,flag:"🇮🇳"},
+    {name:"Priya Nair",gender:"F",langs:["Hindi","Kannada"],regions:["India"],types:"10-Day, Children's",total:18,avail:true,flag:"🇮🇳"},
+    {name:"Hans Weber",gender:"M",langs:["German","English"],regions:["Europe"],types:"10-Day, Satip.",total:29,avail:true,flag:"🇩🇪"},
+    {name:"Sunita Rao",gender:"F",langs:["Telugu","Hindi","English"],regions:["India"],types:"10-Day",total:12,avail:true,flag:"🇮🇳"},
+  ];
+  const filtered = teachers.filter(t =>
+    (search===""||t.name.toLowerCase().includes(search.toLowerCase())) &&
+    (filterLang==="All"||t.langs.includes(filterLang))
+  );
+  return (
+    <div className="screen">
+      <StatusBar />
+      <div style={{padding:"56px 20px 12px",background:"var(--card)"}}>
+        <div className="header-title">Teacher Directory</div>
+        <div className="header-sub">{teachers.length} active assistant teachers</div>
+      </div>
+      <div style={{background:"var(--card)",padding:"0 20px 12px"}}>
+        <div className="search-bar">
+          <span>🔍</span>
+          <input value={search} onChange={e=>setSearch(e.target.value)}
+            placeholder="Search by name…"
+            style={{border:"none",outline:"none",background:"transparent",fontSize:14,color:"var(--text)",flex:1,fontFamily:"'Plus Jakarta Sans',sans-serif"}} />
+        </div>
+        <div className="filter-row" style={{padding:0}}>
+          {["All","Nepali","English","Hindi","German"].map(l=>(
+            <div key={l} className={`filter-chip ${filterLang===l?"active":""}`} onClick={()=>setFilterLang(l)}>{l}</div>
+          ))}
+        </div>
+      </div>
+      <div style={{height:8,background:"var(--cream)"}}></div>
+
+      {filtered.map(t=>(
+        <div key={t.name} className="card clickable" onClick={()=>nav("adminReview",adminApps.find(a=>a.name===t.name)||adminApps[0])}>
+          <div style={{display:"flex",gap:12,alignItems:"flex-start"}}>
+            <div className="avatar" style={{background:"var(--saffron-mid)",color:"var(--saffron-dark)",fontSize:16,position:"relative"}}>
+              {t.name[0]}
+              {t.avail && <div style={{position:"absolute",bottom:0,right:0,width:10,height:10,background:"var(--forest)",borderRadius:"50%",border:"1.5px solid white"}}></div>}
+            </div>
+            <div style={{flex:1}}>
+              <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+                <div style={{fontSize:15,fontWeight:700,color:"var(--text)"}}>{t.name} <span style={{fontSize:14}}>{t.flag}</span></div>
+                <span className={`status-pill ${t.avail?"approved":"rejected"}`} style={{fontSize:10}}>
+                  {t.avail?"● Available":"● Busy"}
+                </span>
+              </div>
+              <div style={{fontSize:11,color:"var(--text2)",marginTop:1}}>{t.gender==="M"?"Male":"Female"} AT · {t.total} courses · {t.regions.join(", ")}</div>
+              <div style={{display:"flex",gap:4,marginTop:6,flexWrap:"wrap"}}>
+                {t.langs.map(l=><span key={l} className="chip blue">{l}</span>)}
+              </div>
+              <div style={{fontSize:10,color:"var(--text3)",marginTop:4}}>{t.types}</div>
+            </div>
+          </div>
+        </div>
+      ))}
+      <div className="page-pad" />
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────
+   SCREEN: ADMIN AUTO-SCHEDULE
+───────────────────────────────────────── */
+function AdminAutoScheduleScreen({nav}) {
+  const t = useLang();
+  const [generated, setGenerated] = useState(true);
+  const [finalizing, setFinalizing] = useState(false);
+  const draft = [
+    {center:"Dhamma Shringa, Nepal 🇳🇵",dates:"Jul 7–18",type:"10-Day",teacher:"Bhikkhu Ananda",score:97,conf:"high",note:""},
+    {center:"Dhamma Mahavana, CA",dates:"Aug 2–13",type:"10-Day",teacher:"Gita Sharma",score:91,conf:"high",note:""},
+    {center:"Dhamma Paphulla, Bangalore",dates:"Jul 21–24",type:"Children's",teacher:"Priya Nair",score:88,conf:"high",note:""},
+    {center:"Dhamma Giri, Igatpuri",dates:"Aug 10–21",type:"10-Day",teacher:"Rajan Pillai",score:76,conf:"review",note:"Only 18 days since last course"},
+    {center:"Dhamma Dvara, Vancouver",dates:"Sep 5–16",type:"10-Day",teacher:null,score:0,conf:"none",note:"No matching AT available"},
+    {center:"Dhamma Sobhana, Germany",dates:"Sep 12–23",type:"Satipatthana",teacher:"Hans Weber",score:82,conf:"review",note:"First time at this center"},
+  ];
+  const confColor = {high:"var(--forest)",review:"var(--saffron)",none:"var(--urgent)"};
+  const confBg    = {high:"var(--forest-light)",review:"var(--saffron-light)",none:"var(--urgent-light)"};
+  const confLabel = {high:"✓ High",review:"⚠ Review",none:"✗ None"};
+
+  return (
+    <div className="screen">
+      <StatusBar />
+      <div style={{background:"linear-gradient(160deg,#1C4A28,#2E7A44)",padding:"56px 20px 22px",position:"relative",overflow:"hidden"}}>
+        <div style={{position:"absolute",right:-10,top:-10,fontSize:140,opacity:0.07}}>⚡</div>
+        <div onClick={()=>nav("adminDash")} style={{color:"rgba(255,255,255,0.75)",fontSize:13,cursor:"pointer",marginBottom:12}}>← Dashboard</div>
+        <div style={{fontSize:22,fontWeight:800,color:"white"}}>{t("autoScheduleTitle")}</div>
+        <div style={{fontSize:13,color:"rgba(255,255,255,0.75)"}}>Q3 2026 · Jul – Sep · Generated Apr 24</div>
+        <div style={{display:"flex",gap:8,marginTop:14}}>
+          {[["5/6","Assigned","white"],["3","Need Review","#FFD580"],["1","Unscheduled","#FFB3AE"]].map(([n,l,c])=>(
+            <div key={l} style={{flex:1,background:"rgba(255,255,255,0.15)",borderRadius:12,padding:"9px 6px",textAlign:"center"}}>
+              <div style={{fontSize:17,fontWeight:800,color:c}}>{n}</div>
+              <div style={{fontSize:9,color:"rgba(255,255,255,0.7)",marginTop:1}}>{l}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Criteria chips */}
+      <div style={{padding:"12px 20px 0"}}>
+        <div style={{fontSize:11,fontWeight:700,color:"var(--text2)",marginBottom:6,textTransform:"uppercase",letterSpacing:".05em"}}>Matching criteria used</div>
+        <div style={{display:"flex",flexWrap:"wrap",gap:5}}>
+          {["Language","Location","Availability","Festival blocks","Rest gap","Course type","Gender","Travel distance"].map(c=>(
+            <span key={c} className="chip forest" style={{fontSize:10}}>{c}</span>
+          ))}
+        </div>
+      </div>
+
+      <div className="section-title" style={{marginTop:16}}>Draft Assignments</div>
+
+      {draft.map((r,i)=>(
+        <div key={i} className="card" style={{borderLeft:`4px solid ${confColor[r.conf]}`}}>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:6}}>
+            <div style={{flex:1,paddingRight:8}}>
+              <div style={{fontSize:14,fontWeight:700,color:"var(--text)"}}>{r.type}</div>
+              <div style={{fontSize:12,color:"var(--text2)"}}>{r.center}</div>
+              <div style={{fontSize:11,color:"var(--text3)",marginTop:1}}>📅 {r.dates}</div>
+            </div>
+            <span style={{background:confBg[r.conf],color:confColor[r.conf],padding:"3px 10px",borderRadius:20,fontSize:11,fontWeight:700,flexShrink:0}}>{confLabel[r.conf]}</span>
+          </div>
+          {r.teacher ? (
+            <div style={{display:"flex",alignItems:"center",gap:8,background:"var(--cream)",borderRadius:10,padding:"8px 10px"}}>
+              <div className="avatar sm">{r.teacher[0]}</div>
+              <div style={{flex:1}}>
+                <div style={{fontSize:13,fontWeight:600,color:"var(--text)"}}>{r.teacher}</div>
+                {r.conf==="review" && <div style={{fontSize:10,color:"var(--saffron)",marginTop:1}}>⚠ {r.note}</div>}
+              </div>
+              <MatchBadge score={r.score} />
+            </div>
+          ) : (
+            <div style={{background:"var(--urgent-light)",borderRadius:10,padding:"8px 12px",fontSize:12,color:"var(--urgent)",fontWeight:600}}>
+              ⚠ Unassigned — {r.note}
+              <button className="btn primary sm" style={{marginTop:6,display:"block",width:"100%"}}>Assign Manually</button>
+            </div>
+          )}
+        </div>
+      ))}
+
+      <div style={{padding:"8px 20px 0",display:"flex",gap:10}}>
+        <button className="btn outline" style={{flex:1}} onClick={()=>setGenerated(true)}>⚡ Re-generate</button>
+        <button className="btn forest-btn" style={{flex:1}} onClick={()=>setFinalizing(true)}>
+          {finalizing?"✅ Notified!":"✓ Finalize & Notify"}
+        </button>
+      </div>
+      {finalizing && (
+        <div style={{margin:"10px 20px",background:"var(--forest-light)",borderRadius:12,padding:14,textAlign:"center"}}>
+          <div style={{fontSize:22,marginBottom:4}}>✅</div>
+          <div style={{fontSize:14,fontWeight:700,color:"var(--forest)"}}>Schedule Finalized!</div>
+          <div style={{fontSize:12,color:"var(--text2)",marginTop:3}}>All assigned teachers have been notified. Sadhu! 🙏</div>
+        </div>
+      )}
+      <div className="page-pad" />
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────
+   SCREEN: ADMIN CALENDAR
+───────────────────────────────────────── */
+function AdminCalendarScreen({nav}) {
+  const t = useLang();
+  const [month, setMonth] = useState(6); // July
+  const monthNames = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const monthNamesNp = ["जनवरी","फेब्रुअरी","मार्च","अप्रिल","मे","जुन","जुलाई","अगस्ट","सेप्टेम्बर","अक्टोबर","नोभेम्बर","डिसेम्बर"];
+  const lang = useContext(LangCtx);
+
+  const courses = [
+    {day:7,len:11,center:"Dhamma Shringa 🇳🇵",type:"10-Day",teacher:"B. Ananda",color:"var(--forest)"},
+    {day:10,len:11,center:"Dhamma Mahavana",type:"10-Day",teacher:"G. Sharma",color:"var(--saffron)"},
+    {day:21,len:4,center:"Dhamma Paphulla",type:"Children's",teacher:"P. Nair",color:"var(--blue)"},
+    {day:14,len:11,center:"Dhamma Giri",type:"10-Day",teacher:"R. Pillai",color:"var(--saffron-dark)"},
+  ].filter(c=>true);
+
+  // Build 31-day grid
+  const days = Array.from({length:31},(_,i)=>i+1);
+  const coursesInMonth = courses;
+
+  return (
+    <div className="screen">
+      <StatusBar />
+      <div style={{padding:"56px 20px 16px",background:"var(--card)"}}>
+        <div className="header-title">{t("calendarTitle")}</div>
+        <div style={{display:"flex",alignItems:"center",gap:12,marginTop:8}}>
+          <button className="btn outline sm" onClick={()=>setMonth(m=>Math.max(0,m-1))}>‹</button>
+          <div style={{flex:1,textAlign:"center",fontSize:16,fontWeight:700,color:"var(--text)"}}>
+            {lang==="np"?monthNamesNp[month]:monthNames[month]} 2026
+          </div>
+          <button className="btn outline sm" onClick={()=>setMonth(m=>Math.min(11,m+1))}>›</button>
+        </div>
+      </div>
+
+      {/* Legend */}
+      <div style={{padding:"8px 20px 4px",display:"flex",gap:8,flexWrap:"wrap"}}>
+        {[["var(--forest)","10-Day"],["var(--blue)","Children's"],["var(--saffron)","Satipatthana"],["var(--urgent)","Unscheduled"]].map(([c,l])=>(
+          <div key={l} style={{display:"flex",alignItems:"center",gap:5}}>
+            <div style={{width:10,height:10,borderRadius:2,background:c}}></div>
+            <span style={{fontSize:10,color:"var(--text2)"}}>{l}</span>
+          </div>
+        ))}
+      </div>
+
+      {/* Timeline strip */}
+      <div style={{margin:"8px 20px 0",background:"var(--card)",borderRadius:16,padding:"14px 12px",boxShadow:"var(--shadow)"}}>
+        <div style={{display:"flex",gap:1,overflowX:"auto",paddingBottom:4,scrollbarWidth:"none"}}>
+          {days.map(d=>{
+            const course = coursesInMonth.find(c=>d>=c.day && d<c.day+c.len);
+            return (
+              <div key={d} style={{display:"flex",flexDirection:"column",alignItems:"center",gap:2,minWidth:22}}>
+                <div style={{fontSize:8,color:"var(--text3)",fontWeight:500}}>{d}</div>
+                <div style={{width:18,height:18,borderRadius:4,
+                  background:course?course.color:"var(--cream2)",
+                  border:course?"none":"1px solid var(--border)",
+                  opacity:course?1:0.5}}>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Course cards for month */}
+      <div className="section-title" style={{marginTop:14}}>
+        {coursesInMonth.length} {lang==="np"?"पाठ्यक्रमहरू":"courses in"} {lang==="np"?monthNamesNp[month]:monthNames[month]}
+      </div>
+
+      {coursesInMonth.map((c,i)=>(
+        <div key={i} className="card" style={{borderLeft:`4px solid ${c.color}`}}>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start"}}>
+            <div>
+              <div style={{fontSize:14,fontWeight:700,color:"var(--text)"}}>{c.center}</div>
+              <div style={{fontSize:12,color:"var(--text2)"}}>{c.type} · Day {c.day}–{c.day+c.len-1}</div>
+              <div style={{fontSize:11,color:"var(--text3)",marginTop:2}}>
+                👤 {c.teacher || <span style={{color:"var(--urgent)"}}>⚠ Unassigned</span>}
+              </div>
+            </div>
+            <div style={{textAlign:"right"}}>
+              <div style={{width:36,height:36,borderRadius:10,background:c.color,display:"flex",alignItems:"center",justifyContent:"center",fontSize:18,color:"white"}}>
+                {c.type==="10-Day"?"🪷":c.type.includes("Child")?"👦":"🧘"}
+              </div>
+            </div>
+          </div>
+        </div>
+      ))}
+
+      {/* Unscheduled warning */}
+      <div className="card" style={{background:"var(--urgent-light)",border:"1px solid #F5C0BB",margin:"0 20px 12px"}}>
+        <div style={{fontSize:13,fontWeight:700,color:"var(--urgent)",marginBottom:4}}>⚠ {lang==="np"?"तालिका नभएको":"Unscheduled in this quarter"}</div>
+        <div style={{fontSize:12,color:"var(--urgent)"}}>Dhamma Dvara, Vancouver — Sep 5–16</div>
+        <button className="btn danger sm" style={{marginTop:8}} onClick={()=>nav("adminAutoSchedule")}>⚡ {lang==="np"?"तालिका मस्यौदा":"Run Auto-Schedule"}</button>
+      </div>
+
+      <div className="page-pad" />
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────
+   SCREEN: ADMIN NOTIFICATIONS
+───────────────────────────────────────── */
+function AdminNotificationsScreen({nav}) {
+  const t = useLang();
+  const lang = useContext(LangCtx);
+
+  const notifications = [
+    {
+      id:1, type:"approval", time:"2 hours ago", read:false,
+      teacher:"Bhikkhu Ananda", course:"Dhamma Shringa — Jul 10-Day",
+      subject:"Your application has been approved",
+      body_en:"Dear Ananda Ji,\n\nWith great joy we inform you that your application to serve as Assistant Teacher at Dhamma Shringa (Kathmandu Valley) for the 10-Day course, Jul 7–18, 2026 has been approved.\n\nPlease arrive by 7:00 AM on July 6. Contact the center manager for accommodation details.\n\nIn Dhamma,\nDhamma Shringa Management",
+      body_np:"प्रिय आनन्द जी,\n\nहामी हर्षका साथ सूचित गर्दछौं कि धम्म श्रृंग (काठमाडौँ उपत्यका) मा जुलाई ७–१८, २०२६ को १०-दिने पाठ्यक्रमका लागि सहायक शिक्षकको रूपमा तपाईंको आवेदन स्वीकृत भएको छ।\n\nकृपया जुलाई ६ को बिहान ७:०० बजेसम्म आइपुग्नुहोस्।\n\nधम्ममा,\nधम्म श्रृंग व्यवस्थापन",
+    },
+    {
+      id:2, type:"rejection", time:"Yesterday", read:true,
+      teacher:"Rajan Pillai", course:"Dhamma Giri — Aug 10-Day",
+      subject:"Application update — Dhamma Giri",
+      body_en:"Dear Rajan Ji,\n\nThank you for your willingness to serve. Unfortunately another qualified AT was confirmed before your application was processed.\n\nWe will keep you in mind for future courses.\n\nIn Dhamma,\nScheduling Team",
+      body_np:"प्रिय राजन जी,\n\nसेवा गर्नको लागि तपाईंको इच्छाशक्तिका लागि धन्यवाद। दुर्भाग्यवश, तपाईंको आवेदन प्रक्रिया हुनुभन्दा पहिले अर्को योग्य सहायक शिक्षक पुष्टि भइसकेको थियो।\n\nभविष्यका पाठ्यक्रमहरूका लागि हामी तपाईंलाई ध्यानमा राख्नेछौं।\n\nधम्ममा,\nतालिका टोली",
+    },
+    {
+      id:3, type:"reminder", time:"3 days ago", read:true,
+      teacher:"All Nepal ATs", course:"Dhamma Shringa — Aug 10-Day",
+      subject:"Open course — Nepali-speaking AT needed",
+      body_en:"Dear Teachers,\n\nDhamma Shringa has an open 10-Day course (Aug 15–26) that needs a Nepali-speaking Assistant Teacher.\n\nIf you are available and interested, please apply through the Dhamma AT app.\n\nSadhu 🙏",
+      body_np:"प्रिय शिक्षकहरू,\n\nधम्म श्रृंगमा एउटा खुला १०-दिने पाठ्यक्रम (अगस्ट १५–२६) छ जसलाई नेपाली भाषी सहायक शिक्षक चाहिन्छ।\n\nयदि तपाईं उपलब्ध र इच्छुक हुनुहुन्छ भने, कृपया धम्म एटी एप मार्फत आवेदन दिनुहोस्।\n\nसाधु 🙏",
+    },
+  ];
+
+  const [expanded, setExpanded] = useState(null);
+
+  const typeColor = {approval:"var(--forest)",rejection:"var(--urgent)",reminder:"var(--saffron)"};
+  const typeIcon  = {approval:"✅",rejection:"❌",reminder:"📣"};
+
+  return (
+    <div className="screen">
+      <StatusBar />
+      <div style={{padding:"56px 20px 16px",background:"var(--card)"}}>
+        <div className="header-title">{t("notifications")}</div>
+        <div className="header-sub">{lang==="np"?"शिक्षकहरूलाई पठाइएका सूचनाहरू":"Notifications sent to teachers"}</div>
+      </div>
+      <div style={{height:8,background:"var(--cream)"}}></div>
+
+      {notifications.map(n=>(
+        <div key={n.id} className="card" style={{borderLeft:`4px solid ${typeColor[n.type]}`,opacity:n.read?0.85:1}}
+          onClick={()=>setExpanded(expanded===n.id?null:n.id)}>
+          <div style={{display:"flex",gap:10,alignItems:"flex-start"}}>
+            <div style={{width:36,height:36,borderRadius:10,background:n.type==="approval"?"var(--forest-light)":n.type==="rejection"?"var(--urgent-light)":"var(--saffron-light)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:18,flexShrink:0}}>
+              {typeIcon[n.type]}
+            </div>
+            <div style={{flex:1}}>
+              <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start"}}>
+                <div style={{fontSize:13,fontWeight:700,color:"var(--text)",flex:1,paddingRight:8}}>{n.subject}</div>
+                {!n.read && <div style={{width:8,height:8,borderRadius:"50%",background:"var(--saffron)",flexShrink:0,marginTop:4}}></div>}
+              </div>
+              <div style={{fontSize:11,color:"var(--text2)",marginTop:2}}>→ {n.teacher}</div>
+              <div style={{fontSize:11,color:"var(--text3)",marginTop:1}}>📅 {n.course} · {n.time}</div>
+            </div>
+          </div>
+
+          {/* Expanded email body */}
+          {expanded===n.id && (
+            <div style={{marginTop:12,background:"var(--cream)",borderRadius:10,padding:"12px 14px",fontFamily:"monospace"}}>
+              <div style={{fontSize:10,fontWeight:700,color:"var(--text2)",textTransform:"uppercase",letterSpacing:".06em",marginBottom:8}}>
+                Email Preview · {lang==="np"?"नेपाली":"English"}
+              </div>
+              <div style={{fontSize:12,color:"var(--text)",lineHeight:1.7,whiteSpace:"pre-line",fontFamily:"'Plus Jakarta Sans',sans-serif"}}>
+                {lang==="np"?n.body_np:n.body_en}
+              </div>
+              <div style={{display:"flex",gap:8,marginTop:12}}>
+                <button className="btn outline sm" style={{flex:1}}>📋 Copy</button>
+                <button className="btn primary sm" style={{flex:1}}>📤 Resend</button>
+              </div>
+            </div>
+          )}
+        </div>
+      ))}
+
+      {/* Compose */}
+      <div style={{padding:"4px 20px 12px"}}>
+        <button className="btn forest-btn">✍️ {lang==="np"?"नयाँ सूचना लेख्नुहोस्":"Compose New Notification"}</button>
+      </div>
+      <div className="page-pad" />
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────
+   BOTTOM NAV
+───────────────────────────────────────── */
+function TeacherNav({active, nav}) {
+  const t = useLang();
+  const tabs = [
+    {id:"home",icon:"🏠",label:t("home")},
+    {id:"courses",icon:"📋",label:t("courses")},
+    {id:"applications",icon:"📨",label:t("applied")},
+    {id:"profile",icon:"👤",label:t("profile")},
+  ];
+  return (
+    <div className="bottom-nav">
+      {tabs.map(t => (
+        <div key={t.id} className={`nav-tab ${active===t.id?"active":""}`} onClick={()=>nav(t.id)}>
+          <div className="nav-icon" style={{fontSize:20,position:"relative"}}>
+            {t.icon}
+            {t.id==="applications" && <span style={{position:"absolute",top:-2,right:-4,width:7,height:7,background:"var(--urgent)",borderRadius:"50%",border:"1.5px solid white"}}></span>}
+          </div>
+          <span className="nav-label">{t.label}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function AdminNav({active, nav}) {
+  const t = useLang();
+  const tabs = [
+    {id:"adminDash",icon:"📊",label:t("dashboard")},
+    {id:"adminInbox",icon:"📨",label:t("applications")},
+    {id:"adminDirectory",icon:"👥",label:t("teachers")},
+    {id:"adminCalendar",icon:"🗓",label:t("calendar")},
+    {id:"adminAutoSchedule",icon:"⚡",label:t("schedule")},
+  ];
+  return (
+    <div className="bottom-nav">
+      {tabs.map(t => (
+        <div key={t.id} className={`nav-tab ${active===t.id?"active":""}`} onClick={()=>nav(t.id)}>
+          <div className="nav-icon" style={{fontSize:18,position:"relative"}}>
+            {t.icon}
+            {t.id==="adminInbox" && <span style={{position:"absolute",top:-2,right:-4,width:7,height:7,background:"var(--urgent)",borderRadius:"50%",border:"1.5px solid white"}}></span>}
+          </div>
+          <span className="nav-label" style={{fontSize:9}}>{t.label}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────
+   PHONE COMPONENT
+───────────────────────────────────────── */
+function Phone({label, initialScreen, accent="#D4760E"}) {
+  const [screen, setScreen] = useState(initialScreen);
+  const [param, setParam] = useState(null);
+  const [lang, setLang] = useState("en");
+
+  const nav = useCallback((s, p=null) => {
+    setScreen(s);
+    setParam(p);
+  }, []);
+
+  const toggleLang = useCallback(() => setLang(l => l==="en"?"np":"en"), []);
+
+  const teacherScreens = ["home","courses","courseDetail","applications","profile"];
+  const adminScreens = ["adminDash","adminInbox","adminDirectory","adminReview","adminAutoSchedule","adminCalendar","adminNotifications"];
+  const isTeacher = teacherScreens.includes(screen);
+  const isAdmin = adminScreens.includes(screen);
+  const teacherTab = ["courses","courseDetail"].includes(screen)?"courses":screen;
+  const adminTab = ["adminReview"].includes(screen)?"adminInbox":
+    ["adminNotifications"].includes(screen)?"adminDash":screen;
+
+  return (
+    <LangCtx.Provider value={lang}>
+      <div style={{display:"flex",flexDirection:"column",alignItems:"center",gap:14}}>
+        <div style={{background:accent,color:"white",padding:"5px 18px",borderRadius:20,fontSize:12,fontWeight:700,letterSpacing:".05em",textTransform:"uppercase",boxShadow:`0 3px 12px ${accent}55`}}>
+          {label}
+        </div>
+        <div className="phone-shell">
+          <div className="app-content">
+            {screen==="login"              && <LoginScreen nav={nav} />}
+            {screen==="home"               && <HomeScreen nav={nav} onToggleLang={toggleLang} />}
+            {screen==="courses"            && <CoursesScreen nav={nav} />}
+            {screen==="courseDetail"       && <CourseDetailScreen nav={nav} course={param} />}
+            {screen==="applications"       && <ApplicationsScreen nav={nav} />}
+            {screen==="profile"            && <ProfileScreen nav={nav} onToggleLang={toggleLang} />}
+            {screen==="adminDash"          && <AdminDashboardScreen nav={nav} />}
+            {screen==="adminInbox"         && <AdminInboxScreen nav={nav} />}
+            {screen==="adminDirectory"     && <AdminDirectoryScreen nav={nav} />}
+            {screen==="adminReview"        && <AdminReviewScreen nav={nav} application={param||adminApps[0]} />}
+            {screen==="adminAutoSchedule"  && <AdminAutoScheduleScreen nav={nav} />}
+            {screen==="adminCalendar"      && <AdminCalendarScreen nav={nav} />}
+            {screen==="adminNotifications" && <AdminNotificationsScreen nav={nav} />}
+          </div>
+          {isTeacher && <TeacherNav active={teacherTab} nav={nav} />}
+          {isAdmin   && <AdminNav   active={adminTab}   nav={nav} />}
+          <div className="home-indicator"><div className="home-indicator-bar"></div></div>
+        </div>
+        <div style={{fontSize:11,color:"rgba(255,255,255,0.3)",textAlign:"center",maxWidth:300,lineHeight:1.5}}>
+          Tap cards & buttons to navigate · 🌐 Language toggle in home header
+        </div>
+      </div>
+    </LangCtx.Provider>
+  );
+}
+
+/* ─────────────────────────────────────────
+   APP ROUTER
+───────────────────────────────────────── */
+function App() {
+  return (
+    <div style={{display:"flex",alignItems:"flex-start",justifyContent:"center",gap:40,flexWrap:"wrap",minHeight:"100vh",alignContent:"flex-start",padding:"24px 24px 40px"}}>
+      <Phone label="👨‍🏫 Teacher App" initialScreen="home" accent="#D4760E" />
+      <Phone label="🛠 Admin App"    initialScreen="adminDash" accent="#2A5C8A" />
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>

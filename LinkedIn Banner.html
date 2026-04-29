@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1584">
+<title>LinkedIn Banner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    width: 1584px;
+    height: 396px;
+    overflow: hidden;
+    font-family: 'Space Grotesk', sans-serif;
+    background: #0A0E27;
+  }
+
+  .banner {
+    position: relative;
+    width: 1584px;
+    height: 396px;
+    background: linear-gradient(125deg, #0A0E27 0%, #0D1235 55%, #080C20 100%);
+    overflow: hidden;
+  }
+
+  /* Geometric grid texture */
+  .grid-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.09;
+  }
+
+  /* Accent glow blob */
+  .glow {
+    position: absolute;
+    width: 520px;
+    height: 320px;
+    top: -60px;
+    left: 260px;
+    background: radial-gradient(ellipse at center, rgba(196,245,66,0.12) 0%, transparent 70%);
+    filter: blur(40px);
+    pointer-events: none;
+  }
+
+  .glow-right {
+    position: absolute;
+    width: 400px;
+    height: 300px;
+    top: 50px;
+    right: 80px;
+    background: radial-gradient(ellipse at center, rgba(0,229,255,0.05) 0%, transparent 70%);
+    filter: blur(60px);
+    pointer-events: none;
+  }
+
+  /* Vertical accent line */
+  .accent-line {
+    position: absolute;
+    left: 108px;
+    top: 52px;
+    width: 2px;
+    height: 292px;
+    background: linear-gradient(to bottom, transparent, #C4F542 30%, #C4F542 70%, transparent);
+    opacity: 0.7;
+  }
+
+  /* Content area */
+  .content {
+    position: absolute;
+    left: 132px;
+    top: 0;
+    width: 960px;
+    height: 396px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0;
+  }
+
+  /* Logo area */
+  .logo {
+    position: absolute;
+    top: 42px;
+    left: 132px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo-mark {
+    width: 32px;
+    height: 32px;
+    background: #C4F542;
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .logo-text {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    color: rgba(255,255,255,0.9);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* Headline */
+  .headline {
+    font-size: 68px;
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+    color: #FFFFFF;
+    margin-top: 12px;
+  }
+
+  .headline .accent {
+    color: #C4F542;
+    position: relative;
+  }
+
+  /* Sub-headline */
+  .subhead {
+    margin-top: 18px;
+    font-size: 18px;
+    font-weight: 300;
+    color: rgba(255,255,255,0.52);
+    letter-spacing: 0.01em;
+    line-height: 1.5;
+  }
+
+  .subhead .dot {
+    color: rgba(196,245,66,0.5);
+    margin: 0 2px;
+  }
+
+  /* Bottom-right locations */
+  .locations {
+    position: absolute;
+    bottom: 36px;
+    right: 58px;
+    display: flex;
+    gap: 20px;
+    align-items: center;
+  }
+
+  .location-item {
+    font-size: 13px;
+    font-weight: 400;
+    color: rgba(255,255,255,0.38);
+    letter-spacing: 0.02em;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .location-item .flag {
+    font-size: 15px;
+    opacity: 0.8;
+  }
+
+  /* Right-side decorative circuit dots */
+  .circuit-dots {
+    position: absolute;
+    right: 60px;
+    top: 50%;
+    transform: translateY(-50%);
+    opacity: 0.18;
+  }
+
+</style>
+</head>
+<body>
+<div class="banner">
+
+  <!-- Geometric grid SVG texture -->
+  <svg class="grid-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1584 396" preserveAspectRatio="none">
+    <defs>
+      <pattern id="smallgrid" width="32" height="32" patternUnits="userSpaceOnUse">
+        <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#7B9EFF" stroke-width="0.5"/>
+      </pattern>
+      <pattern id="largegrid" width="128" height="128" patternUnits="userSpaceOnUse">
+        <rect width="128" height="128" fill="url(#smallgrid)"/>
+        <path d="M 128 0 L 0 0 0 128" fill="none" stroke="#7B9EFF" stroke-width="1.2"/>
+      </pattern>
+    </defs>
+    <rect width="1584" height="396" fill="url(#largegrid)" />
+
+    <!-- Diagonal circuit traces -->
+    <g stroke="#C4F542" stroke-width="0.8" fill="none" opacity="0.5">
+      <polyline points="900,0 900,80 980,160 1200,160"/>
+      <polyline points="1100,0 1100,50 1150,100 1400,100"/>
+      <circle cx="900" cy="80" r="3" fill="#C4F542"/>
+      <circle cx="980" cy="160" r="2" fill="#C4F542"/>
+      <circle cx="1100" cy="50" r="2" fill="#C4F542"/>
+      <circle cx="1150" cy="100" r="3" fill="#C4F542"/>
+    </g>
+    <g stroke="#00E5FF" stroke-width="0.6" fill="none" opacity="0.35">
+      <polyline points="1300,396 1300,280 1380,200 1584,200"/>
+      <polyline points="1450,396 1450,320 1500,270 1584,270"/>
+      <circle cx="1300" cy="280" r="2.5" fill="#00E5FF"/>
+      <circle cx="1380" cy="200" r="2" fill="#00E5FF"/>
+      <circle cx="1450" cy="320" r="2" fill="#00E5FF"/>
+    </g>
+  </svg>
+
+  <!-- Glows -->
+  <div class="glow"></div>
+  <div class="glow-right"></div>
+
+  <!-- Vertical accent line -->
+  <div class="accent-line"></div>
+
+  <!-- Logo -->
+  <div class="logo">
+    <div class="logo-mark"></div>
+    <span class="logo-text">Your Company</span>
+  </div>
+
+  <!-- Main content -->
+  <div class="content">
+    <h1 class="headline">
+      We turn ideas into<br><span class="accent">revenue engines.</span>
+    </h1>
+    <p class="subhead">
+      Custom Software<span class="dot"> · </span>eCommerce<span class="dot"> · </span>Web Platforms
+      <span style="color:rgba(255,255,255,0.28); margin: 0 6px;">—</span>shipped globally since 2014.
+    </p>
+  </div>
+
+  <!-- Locations bottom-right -->
+  <div class="locations">
+    <span class="location-item"><span class="flag">🇺🇸</span> Minneapolis</span>
+    <span class="location-item"><span class="flag">🇦🇪</span> Dubai</span>
+    <span class="location-item"><span class="flag">🇶🇦</span> Doha</span>
+    <span class="location-item"><span class="flag">🇳🇵</span> Kathmandu</span>
+  </div>
+
+</div>
+</body>
+</html>
