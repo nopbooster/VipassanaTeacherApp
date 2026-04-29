@@ -1010,6 +1010,38 @@ function AdminDashboard() {
    SCREEN 6: AUTO-SCHEDULE DRAFT
 ─────────────────────────────────────────── */
 function AutoSchedule() {
+  const [overrideCourse, setOverrideCourse] = React.useState(null);
+  const [selectedTeacher, setSelectedTeacher] = React.useState("");
+  const [overrideReason, setOverrideReason] = React.useState("");
+
+  const availableTeachers = [
+    {name:"Bhikkhu Ananda",match:97,langs:"English, Hindi, Nepali",region:"Nepal, India"},
+    {name:"Gita Sharma",match:91,langs:"English, Gujarati",region:"India, UK"},
+    {name:"Rajan Pillai",match:76,langs:"English, Malayalam",region:"India"},
+    {name:"Priya Nair",match:88,langs:"Hindi, Kannada",region:"India"},
+    {name:"Hans Weber",match:82,langs:"German, English",region:"Europe"},
+    {name:"Asha Mehta",match:94,langs:"English, Nepali",region:"Nepal, India"},
+    {name:"Sunita Rao",match:91,langs:"Telugu, Hindi, English",region:"India"},
+  ];
+
+  const openOverride = (course) => {
+    setOverrideCourse(course);
+    setSelectedTeacher(course.teacher !== "—" ? course.teacher : "");
+    setOverrideReason("");
+  };
+
+  const closeOverride = () => {
+    setOverrideCourse(null);
+    setSelectedTeacher("");
+    setOverrideReason("");
+  };
+
+  const confirmOverride = () => {
+    // In real app, this would update the assignment
+    alert(`Changed assignment for ${overrideCourse.center} to ${selectedTeacher}`);
+    closeOverride();
+  };
+
   return (
     <div className="wf-screen" style={{height:"100%",display:"flex",flexDirection:"column"}}>
       <div className="wf-titlebar">
@@ -1091,10 +1123,13 @@ function AutoSchedule() {
                       {r.note && <div style={{fontSize:9,color:"#c8441a",fontStyle:"italic",marginTop:1}}>{r.note}</div>}
                     </td>
                     <td>
-                      {r.conf==="none"
-                        ? <span className="wf-btn sm accent">Assign Manual</span>
-                        : <span className="wf-btn sm outline">Override</span>
-                      }
+                      <span 
+                        className={`wf-btn sm ${r.conf==="none"?"accent":"outline"}`}
+                        onClick={() => openOverride(r)}
+                        style={{cursor:"pointer"}}
+                      >
+                        {r.conf==="none"?"Assign Manual":"Override"}
+                      </span>
                     </td>
                   </tr>
                 ))}
@@ -1126,6 +1161,73 @@ function AutoSchedule() {
           </div>
         </div>
       </div>
+
+      {/* Override Modal */}
+      {overrideCourse && (
+        <div style={{position:"fixed",inset:0,zIndex:100,display:"flex",alignItems:"center",justifyContent:"center"}}>
+          <div style={{position:"absolute",inset:0,background:"rgba(0,0,0,0.4)"}} onClick={closeOverride}/>
+          <div className="wf-box" style={{position:"relative",width:420,maxWidth:"90%",padding:16,background:"var(--paper)"}}>
+            <div style={{fontSize:14,fontWeight:700,marginBottom:10,color:"var(--ink)"}}>
+              {overrideCourse.teacher === "—" ? "Manual Assignment" : "Override Assignment"}
+            </div>
+            
+            <div className="wf-box shaded" style={{marginBottom:12}}>
+              <div style={{fontSize:11,fontWeight:600}}>{overrideCourse.center}</div>
+              <div style={{fontSize:10,color:"#666"}}>{overrideCourse.dates} · {overrideCourse.type}</div>
+              {overrideCourse.teacher !== "—" && (
+                <div style={{fontSize:10,color:"#888",marginTop:4}}>
+                  Currently: <strong>{overrideCourse.teacher}</strong> ({overrideCourse.score} match)
+                </div>
+              )}
+            </div>
+
+            <div style={{marginBottom:10}}>
+              <label style={{fontSize:10,color:"#666",display:"block",marginBottom:4}}>Select Teacher:</label>
+              <select 
+                value={selectedTeacher}
+                onChange={(e) => setSelectedTeacher(e.target.value)}
+                className="wf-input"
+                style={{marginBottom:0}}
+              >
+                <option value="">Choose a teacher...</option>
+                {availableTeachers.map(t => (
+                  <option key={t.name} value={t.name}>
+                    {t.name} — {t.match}% match · {t.langs}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div style={{marginBottom:14}}>
+              <label style={{fontSize:10,color:"#666",display:"block",marginBottom:4}}>Reason for change (optional):</label>
+              <select
+                value={overrideReason}
+                onChange={(e) => setOverrideReason(e.target.value)}
+                className="wf-input"
+                style={{marginBottom:0}}
+              >
+                <option value="">Select reason...</option>
+                <option value="better_match">Better language/location match</option>
+                <option value="rest_gap">Rest gap concern</option>
+                <option value="teacher_request">Teacher request</option>
+                <option value="experience">Experience at center</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+
+            <div style={{display:"flex",gap:8,justifyContent:"flex-end"}}>
+              <span className="wf-btn outline" onClick={closeOverride} style={{cursor:"pointer"}}>Cancel</span>
+              <span 
+                className="wf-btn accent" 
+                onClick={confirmOverride}
+                style={{cursor:"pointer",opacity:selectedTeacher?1:0.5}}
+              >
+                Confirm Change
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
