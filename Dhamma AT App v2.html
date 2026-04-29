@@ -2219,6 +2219,7 @@ function AdminAuto({nav}){
               <div className="avatar" style={{width:30,height:30,fontSize:13}}>{r.teacher[0]}</div>
               <div style={{flex:1}}><div style={{fontSize:13,fontWeight:600}}>{r.teacher}</div>{r.conf==="review"&&<div style={{fontSize:10.5,color:"var(--sf)",marginTop:1}}>⚠ {r.note}</div>}</div>
               <MB score={r.score}/>
+              <button className="btn ou sm" style={{padding:"5px 10px",fontSize:11}} onClick={()=>alert(`Override ${r.teacher} for ${r.center}`)}>Change</button>
             </div>
           ):(
             <div style={{background:"var(--url)",borderRadius:10,padding:"8px 11px"}}>
