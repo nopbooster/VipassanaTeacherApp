@@ -55,6 +55,7 @@
       transition: transform 0.2s, box-shadow 0.2s;
     }
     .install-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,0.2); }
+    .install-btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .open-btn {
       background: transparent;
       color: white;
@@ -98,10 +99,33 @@
   <p>Vipassana Teacher & Server Scheduling for Nepal Centers 🇳🇵</p>
   
   <button id="installBtn" class="install-btn hidden">📲 Install App</button>
-  <a href="Dhamma AT App v2.html" class="open-btn">Open Prototype →</a>
+  <a href="Dhamma AT App v2.html" class="open-btn hidden">Open Prototype →</a>
+  
+  <div id="iosInstructions" class="qr-section hidden">
+    <div style="font-size: 14px; opacity: 0.9; margin-bottom: 12px;">📱 To install on iPhone/iPad:</div>
+    <div style="font-size: 13; line-height: 1.8; opacity: 0.85; text-align: left; padding: 8px;">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+        <span style="font-size:24px">⎋</span>
+        <span>Tap <strong>Share</strong> button</span>
+      </div>
+      <div style="margin-bottom:8px">↓ Scroll down</div>
+      <div style="margin-bottom:8px">📱 Tap <strong>Add to Home Screen</strong></div>
+      <div>✓ Tap <strong>Add</strong> in top right</div>
+    </div>
+  </div>
+
+  <div id="androidInstructions" class="qr-section hidden">
+    <div style="font-size: 14px; opacity: 0.9; margin-bottom: 12px;">📱 To install on Android:</div>
+    <div style="font-size: 13; line-height: 1.8; opacity: 0.85; text-align: left; padding: 8px;">
+      <div style="margin-bottom:8px">📲 Tap <strong>Install App</strong> button above</div>
+      <div style="margin-bottom:8px">↓ Or tap Chrome menu ⋮</div>
+      <div>📱 Tap <strong>Add to Home Screen</strong></div>
+    </div>
+  </div>
   
   <div class="qr-section">
     <div style="font-size: 14px; opacity: 0.9; margin-bottom: 8px;">📱 Scan to open on mobile</div>
+    <div style="font-size: 11; opacity: 0.7; margin-bottom: 8px;">(Then follow the install instructions shown)</div>
     <div class="qr-code" id="qrcode">QR Loading...</div>
     <div style="font-size: 12px; opacity: 0.7;">Or visit: <span id="url"></span></div>
   </div>
@@ -117,28 +141,69 @@
     // Show current URL
     document.getElementById('url').textContent = window.location.href;
 
-    // Install prompt
+    // Detect iOS
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+    const isAndroid = /Android/i.test(navigator.userAgent);
+    const isMobile = isIOS || isAndroid;
+
     let deferredPrompt;
     const installBtn = document.getElementById('installBtn');
+
+    // Hide QR section on mobile (they're already there)
+    if (isMobile) {
+      document.querySelector('.qr-section').classList.add('hidden');
+    }
+
+    // Show iOS install instructions and button
+    if (isIOS) {
+      document.getElementById('iosInstructions').classList.remove('hidden');
+      installBtn.classList.remove('hidden');
+      installBtn.textContent = '📲 Add to Home Screen';
+    }
+
+    // Show Android install instructions
+    if (isAndroid) {
+      document.getElementById('androidInstructions').classList.remove('hidden');
+      installBtn.classList.remove('hidden');
+      installBtn.textContent = '📲 Install App';
+    }
 
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredPrompt = e;
       installBtn.classList.remove('hidden');
+      // Hide open button to encourage install
+      document.querySelector('.open-btn').classList.add('hidden');
     });
 
     installBtn.addEventListener('click', async () => {
       if (deferredPrompt) {
+        // Native install prompt (Android/Chrome)
         deferredPrompt.prompt();
         const { outcome } = await deferredPrompt.userChoice;
         if (outcome === 'accepted') {
           installBtn.textContent = '✓ Installed!';
+          installBtn.disabled = true;
         }
         deferredPrompt = null;
+      } else {
+        // Manual install fallback (iOS/Safari, or if prompt doesn't fire)
+        if (isIOS) {
+          alert('Follow the steps below:\n\n1. Tap Share button ⎋\n2. Scroll down & tap "Add to Home Screen"\n3. Tap Add');
+        } else if (isAndroid) {
+          alert('Follow the steps below:\n\n1. Tap Chrome menu ⋮\n2. Tap "Add to Home Screen"');
+        }
       }
     });
 
+    // Show open button on desktop, hide on mobile
+    if (!isMobile) {
+      document.querySelector('.open-btn').classList.remove('hidden');
+    }
+
     // Generate QR code using QR Server API
+    // Note: QR codes can only open URLs, they cannot directly install apps
+    // The page will then show platform-specific install instructions
     const currentUrl = encodeURIComponent(window.location.href);
     document.getElementById('qrcode').innerHTML = 
       '<img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=' + currentUrl + '" width="180" height="180" alt="QR Code" style="border-radius:8px;">';
