@@ -693,6 +693,14 @@ np:{home:"गृह",courses:"शिविर",applied:"आवेदन",profile
   s_stat_served:"सेवा गरेको",s_stat_centers:"नेपाल केन्द्रहरू",s_stat_upcoming:"आगामी",s_stat_eligible:"योग्य",s_stat_hours:"सेवा घण्टा",s_stat_years:"वर्ष"}};
 function useLang(){const l=useContext(LangCtx);return k=>T[l][k]||T.en[k]||k;}
 
+// Helper to render Dhamma Chakra GIF for meditation icon
+function renderIcon(icon, size=20) {
+  if (icon === "🧘") {
+    return <img src="https://wp-multisite-prd.dhamma.org/np/wp-content/uploads/sites/286/2018/03/logo_simple.gif" style={{width:size,height:size,objectFit:"contain"}} alt=""/>;
+  }
+  return icon;
+}
+
 /* For each course we also carry pre-course brief context that becomes
    relevant once an AT applies / is confirmed: co-teacher, coordinator,
    travel from Kathmandu, altitude, expected students, discourse mode. */
@@ -934,7 +942,7 @@ function Home({nav,onToggleLang}){
             <div style={{fontSize:12.5,color:"rgba(255,255,255,.7)"}}>Assistant Teacher · Nepal 🇳🇵</div>
           </div>
           <div style={{display:"flex",flexDirection:"column",alignItems:"flex-end",gap:9}}>
-            <div style={{width:58,height:58,borderRadius:20,background:"rgba(255,255,255,.18)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:28}}>🧘</div>
+            <div style={{width:58,height:58,borderRadius:20,background:"rgba(255,255,255,.18)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:28}}>{renderIcon("🧘", 40)}</div>
             <div onClick={onToggleLang} style={{background:"rgba(255,255,255,.18)",color:"white",padding:"4px 11px",borderRadius:20,fontSize:10.5,fontWeight:700,cursor:"pointer",border:"1px solid rgba(255,255,255,.3)",backdropFilter:"blur(10px)"}}>🌐 {t("lang_toggle")}</div>
           </div>
         </div>
@@ -1063,11 +1071,11 @@ function CourseDetail({nav,course}){
         ))}
       </div>
       {/* ── CO-TEACHER PAIR (Nepal AT pool is small — this often decides the application) ── */}
-      <div className="sph">🧘 {t("co_teacher_pair")}</div>
+      <div className="sph">{renderIcon("🧘", 18)} {t("co_teacher_pair")}</div>
       <div className="card" style={{margin:"0 18px"}}>
         {co?(
           <div style={{display:"flex",alignItems:"center",gap:12}}>
-            <div style={{width:46,height:46,borderRadius:14,background:co.gender==="F"?"#FBE8F0":"var(--fol)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:22,flexShrink:0,border:"1.5px solid "+(co.gender==="F"?"#F0C8D8":"var(--fom)")}}>{co.gender==="F"?"🙏🏻":"🧘"}</div>
+            <div style={{width:46,height:46,borderRadius:14,background:co.gender==="F"?"#FBE8F0":"var(--fol)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:22,flexShrink:0,border:"1.5px solid "+(co.gender==="F"?"#F0C8D8":"var(--fom)")}}>{co.gender==="F"?"🙏🏻":renderIcon("🧘", 28)}</div>
             <div style={{flex:1}}>
               <div style={{display:"flex",alignItems:"center",gap:7,flexWrap:"wrap"}}>
                 <span style={{fontSize:14.5,fontWeight:700}}>{co.name}</span>
@@ -1216,12 +1224,12 @@ function CourseBrief({nav,course}){
       </div>
 
       {/* 2. CO-TEACHER */}
-      <div className="sph">🧘 {t("co_teacher")}</div>
+      <div className="sph">{renderIcon("🧘", 18)} {t("co_teacher")}</div>
       <div className="card" style={{margin:"0 18px"}}>
         {co?(
           <div>
             <div style={{display:"flex",alignItems:"center",gap:12}}>
-              <div style={{width:48,height:48,borderRadius:14,background:co.gender==="F"?"#FBE8F0":"var(--fol)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:22,flexShrink:0,border:"1.5px solid "+(co.gender==="F"?"#F0C8D8":"var(--fom)")}}>{co.gender==="F"?"🙏🏻":"🧘"}</div>
+              <div style={{width:48,height:48,borderRadius:14,background:co.gender==="F"?"#FBE8F0":"var(--fol)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:22,flexShrink:0,border:"1.5px solid "+(co.gender==="F"?"#F0C8D8":"var(--fom)")}}>{co.gender==="F"?"🙏🏻":renderIcon("🧘", 28)}</div>
               <div style={{flex:1}}>
                 <div style={{fontSize:14.5,fontWeight:800}}>{co.name}</div>
                 <div style={{fontSize:11.5,color:"var(--tx2)",marginTop:1}}>{co.gender==="F"?(lang==="np"?"महिला सहायक शिक्षक":"Female AT"):(lang==="np"?"पुरुष सहायक शिक्षक":"Male AT")} · {co.langs.join(", ")}</div>
@@ -1356,7 +1364,7 @@ function Profile({nav,onToggleLang}){
         </div>
         {/* Avatar + name */}
         <div style={{display:"flex",alignItems:"center",gap:14,position:"relative"}}>
-          <div style={{width:72,height:72,borderRadius:24,background:"rgba(255,255,255,.22)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:34,flexShrink:0,border:"2px solid rgba(255,255,255,.35)"}}>🧘</div>
+          <div style={{width:72,height:72,borderRadius:24,background:"rgba(255,255,255,.22)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:34,flexShrink:0,border:"2px solid rgba(255,255,255,.35)"}}>{renderIcon("🧘", 50)}</div>
           <div>
             <div style={{fontSize:22,fontWeight:800,color:"white",lineHeight:1.1}}>Bhikkhu Ananda</div>
             <div style={{fontSize:13,color:"rgba(255,255,255,.75)",marginTop:3}}>Assistant Teacher · Nepal 🇳🇵</div>
@@ -2366,7 +2374,7 @@ function AdminCal({nav}){
         <div key={i} className="card" style={{borderLeft:`4px solid ${c.color}`}}>
           <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start"}}>
             <div><div style={{fontSize:14,fontWeight:700}}>{c.center}</div><div style={{fontSize:12.5,color:"var(--tx2)"}}>{c.type} · Day {c.day}–{c.day+c.len-1}</div><div style={{fontSize:11.5,color:"var(--tx3)",marginTop:2}}>👤 {c.teacher}</div></div>
-            <div style={{width:38,height:38,borderRadius:11,background:c.color,display:"flex",alignItems:"center",justifyContent:"center",fontSize:19,color:"white"}}>{c.type==="10-Day"?"🪷":c.type.includes("Child")?"👦":"🧘"}</div>
+            <div style={{width:38,height:38,borderRadius:11,background:c.color,display:"flex",alignItems:"center",justifyContent:"center",fontSize:19,color:"white"}}>{c.type==="10-Day"?"🪷":c.type.includes("Child")?"👦":renderIcon("🧘", 24)}</div>
           </div>
         </div>
       ))}
@@ -2944,7 +2952,7 @@ function ServerOnboard({nav}){
         <div style={{fontSize:11,color:"rgba(255,255,255,.7)",marginTop:6}}>{step+1} / {qs.length}</div>
       </div>
       <div style={{padding:"28px 22px 0",flex:1,display:"flex",flexDirection:"column"}}>
-        <div style={{fontSize:46,marginBottom:14,textAlign:"center"}}>{cur.icon}</div>
+        <div style={{fontSize:46,marginBottom:14,textAlign:"center"}}>{renderIcon(cur.icon, 46)}</div>
         <div style={{fontSize:17,fontWeight:700,color:"var(--tx)",lineHeight:1.45,marginBottom:24,textAlign:"center"}}>
           {t("s_onb_"+cur.k)}
         </div>
