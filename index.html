@@ -101,16 +101,16 @@
   <button id="installBtn" class="install-btn hidden">📲 Install App</button>
   <a href="Dhamma AT App v2.html" class="open-btn hidden">Open Prototype →</a>
   
-  <div id="iosInstructions" class="qr-section hidden">
-    <div style="font-size: 14px; opacity: 0.9; margin-bottom: 12px;">📱 To install on iPhone/iPad:</div>
-    <div style="font-size: 13; line-height: 1.8; opacity: 0.85; text-align: left; padding: 8px;">
-      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
-        <span style="font-size:24px">⎋</span>
-        <span>Tap <strong>Share</strong> button</span>
+  <div id="iosInstructions" class="qr-section hidden" style="background: rgba(255,255,255,0.15); padding: 24px; border-radius: 16px; text-align: center;">
+    <div style="font-size: 16; opacity: 0.9; margin-bottom: 16px; font-weight: 700;">📱 Install on iPhone/iPad</div>
+    <div style="font-size: 14; line-height: 2; opacity: 0.9; text-align: left; padding: 16px; background: rgba(255,255,255,0.1); border-radius: 12px;">
+      <div style="display:flex;align-items:center;gap:12;margin-bottom:12">
+        <span style="font-size:28;background:rgba(255,255,255,0.2);padding:8px;border-radius:8px">⎋</span>
+        <span>Tap <strong>Share</strong> button at bottom</span>
       </div>
-      <div style="margin-bottom:8px">↓ Scroll down</div>
-      <div style="margin-bottom:8px">📱 Tap <strong>Add to Home Screen</strong></div>
-      <div>✓ Tap <strong>Add</strong> in top right</div>
+      <div style="margin-bottom:12;padding-left:40">↓ Scroll down</div>
+      <div style="margin-bottom:12;padding-left:40">📱 Tap <strong>Add to Home Screen</strong></div>
+      <div style="padding-left:40">✓ Tap <strong>Add</strong> in top right corner</div>
     </div>
   </div>
 
@@ -154,14 +154,13 @@
       document.querySelector('.qr-section').classList.add('hidden');
     }
 
-    // Show iOS install instructions and button
+    // Show iOS install instructions (no button - iOS requires manual Share menu action)
     if (isIOS) {
       document.getElementById('iosInstructions').classList.remove('hidden');
-      installBtn.classList.remove('hidden');
-      installBtn.textContent = '📲 Add to Home Screen';
+      // Hide install button on iOS - it can't programmatically trigger install
     }
 
-    // Show Android install instructions
+    // Show Android install instructions and button
     if (isAndroid) {
       document.getElementById('androidInstructions').classList.remove('hidden');
       installBtn.classList.remove('hidden');
