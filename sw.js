@@ -2,7 +2,7 @@ const CACHE_NAME = 'dhamma-at-v1';
 const ASSETS = [
   '/',
   '/index.html',
-  '/Dhamma AT App v2.html',
+  '/app.html',
   '/manifest.json',
   '/sw.js',
   '/icons/icon-192x192.png.svg',
@@ -33,7 +33,7 @@ self.addEventListener('fetch', (e) => {
   e.respondWith(
     caches.match(e.request).then((response) => {
       return response || fetch(e.request).catch(() => {
-        return caches.match('/Dhamma AT App v2.html');
+        return caches.match('/app.html');
       });
     })
   );

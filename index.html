@@ -99,7 +99,7 @@
   <p>Vipassana Teacher & Server Scheduling for Nepal Centers 🇳🇵</p>
   
   <button id="installBtn" class="install-btn hidden">📲 Install App</button>
-  <a href="Dhamma AT App v2.html" class="open-btn hidden">Open Prototype →</a>
+  <a href="app.html" class="open-btn hidden">Open Prototype →</a>
   
   <div id="iosInstructions" class="qr-section hidden" style="background: rgba(255,255,255,0.15); padding: 24px; border-radius: 16px; text-align: center;">
     <div style="font-size: 16; opacity: 0.9; margin-bottom: 16px; font-weight: 700;">📱 Install on iPhone/iPad</div>
@@ -195,19 +195,16 @@
       }
     });
 
-    // Show open button on desktop, hide on mobile
-    if (!isMobile) {
-      document.querySelector('.open-btn').classList.remove('hidden');
-    }
+    // Always show open button so users can access the app directly
+    document.querySelector('.open-btn').classList.remove('hidden');
 
     // Generate QR code using QR Server API
-    // Note: QR codes can only open URLs, they cannot directly install apps
-    // The page will then show platform-specific install instructions
-    const ngrokUrl = "https://1c60-2400-1a00-4b63-d7dd-e127-a17f-ee3b-2981.ngrok-free.app";
-    const encodedUrl = encodeURIComponent(ngrokUrl);
+    // The QR code should dynamically point to wherever this page is hosted
+    const currentUrl = window.location.origin + window.location.pathname;
+    const encodedUrl = encodeURIComponent(currentUrl);
     document.getElementById('qrcode').innerHTML = 
       '<img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=' + encodedUrl + '" width="180" height="180" alt="QR Code" style="border-radius:8px;">';
-    document.getElementById('url').textContent = ngrokUrl;
+    document.getElementById('url').textContent = currentUrl;
   </script>
 </body>
 </html>

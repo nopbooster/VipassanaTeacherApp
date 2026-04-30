@@ -2,7 +2,7 @@
   "name": "Dhamma AT - Vipassana Teacher Scheduling",
   "short_name": "Dhamma AT",
   "description": "Vipassana Teacher and Server Scheduling App for Nepal Centers",
-  "start_url": "/",
+  "start_url": "/app.html",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#D4760E",
