@@ -202,11 +202,11 @@ const DEMO_FLOWS = [
     steps:[
       { x:195, y:490, navScreen:null,
         caption:"Matched courses appear here, ranked by how well they fit your profile & availability.",
-        captionNp:"तपाईंको प्रोफाइलसँग मिलेका पाठ्यक्रमहरू यहाँ देखिन्छन्।",
+        captionNp:"तपाईंको प्रोफाइलसँग मिलेका शिविरहरु यहाँ देखिन्छन्।",
         action:"Tap a course card to see details →" },
       { x:195, y:715, navScreen:"courseDetail", navParam:"first",
         caption:"Review course details, location, dates, language, and your 5-point eligibility check.",
-        captionNp:"पाठ्यक्रमको विवरण, मिति, भाषा र योग्यता जाँच गर्नुहोस्।",
+        captionNp:"शिविरको विवरण, मिति, भाषा र योग्यता जाँच गर्नुहोस्।",
         action:"Tap 'Apply to Serve' →" },
       { x:195, y:450, navScreen:null,
         caption:"Application submitted! The center admin will review and notify you by email. 🙏 Sadhu!",
@@ -244,11 +244,11 @@ const DEMO_FLOWS = [
     steps:[
       { x:195, y:380, navScreen:null,
         caption:"Open Opportunities show every course where servers are still needed. Tap any card to see full details.",
-        captionNp:"सेवक चाहिने सबै पाठ्यक्रमहरू यहाँ देखिन्छन्। विवरण हेर्न कार्डमा थिच्नुहोस्।",
+        captionNp:"सेवक चाहिने सबै शिविरहरु यहाँ देखिन्छन्। विवरण हेर्न कार्डमा थिच्नुहोस्।",
         action:"Tap a course card →" },
       { x:195, y:680, navScreen:"serverCourseDetail", navParam:"first",
         caption:"Course detail shows daily schedule, available service areas, and what to expect as a server.",
-        captionNp:"पाठ्यक्रमको दैनिक तालिका, उपलब्ध सेवा क्षेत्र र अपेक्षाहरू देखिन्छन्।",
+        captionNp:"शिविरको दैनिक तालिका, उपलब्ध सेवा क्षेत्र र अपेक्षाहरू देखिन्छन्।",
         action:"Tap Apply to Serve →" },
       { x:195, y:380, navScreen:"serverApply", navParam:"first",
         caption:"Pick one or more service areas — Kitchen, Dhamma Hall, Compound, etc — and choose Full or Partial duration.",
@@ -332,7 +332,7 @@ const DEMO_FLOWS = [
         action:"Explore the full Nepali UI →" },
       { x:200, y:225, navScreen:"courses",
         caption:"Filter by Nepal 🇳🇵 to see courses at Dhamma Shringa, Kathmandu Valley specifically.",
-        captionNp:"नेपाल 🇳🇵 फिल्टर थिचेर धम्म श्रृंगका पाठ्यक्रमहरू हेर्नुहोस्।",
+        captionNp:"नेपाल 🇳🇵 फिल्टर थिचेर धम्म श्रृंगका शिविरहरु हेर्नुहोस्।",
         action:"Tap Nepal 🇳🇵 filter chip" },
     ]
   },
@@ -343,7 +343,7 @@ const DEMO_FLOWS = [
     steps:[
       { x:195, y:490, navScreen:null,
         caption:"[Teacher side] A matched course appears on the home feed — 97% match with Dhamma Shringa.",
-        captionNp:"[शिक्षक पक्ष] ९७% मिलान — धम्म श्रृंगको पाठ्यक्रम देखिन्छ।",
+        captionNp:"[शिक्षक पक्ष] ९७% मिलान — धम्म श्रृंगको शिविर देखिन्छ।",
         action:"Tap the course card →" },
       { x:195, y:715, navScreen:"courseDetail", navParam:"first",
         caption:"All 5 eligibility criteria pass ✓ — language, location, rest, authorization, availability.",
@@ -359,7 +359,7 @@ const DEMO_FLOWS = [
         action:"Tap ✓ Approve →" },
       { x:195, y:500, navScreen:null,
         caption:"✅ Complete! Teacher confirmed, email sent, course scheduled. The whole flow in 2 minutes.",
-        captionNp:"✅ सम्पन्न! शिक्षक पुष्टि, इमेल पठाइयो, पाठ्यक्रम तालिकाबद्ध भयो।",
+        captionNp:"✅ सम्पन्न! शिक्षक पुष्टि, इमेल पठाइयो, शिविर तालिकाबद्ध भयो।",
         action:null },
     ]
   },
@@ -659,7 +659,7 @@ np:{home:"गृह",courses:"पाठ्यक्रम",applied:"आवेद
   s_login_role:"सेवकका रूपमा साइन इन गर्नुहोस्",
   a_server_apps:"सेवक आवेदनहरू",a_server_inbox_sub:"पाठ्यक्रम र क्षेत्र अनुसार समीक्षा बाँकी",a_view_applicant:"आवेदक हेर्नुहोस्",a_quick_approve:"✓ स्वीकृत",a_quick_reject:"✗ अस्वीकार",a_filter_all:"सबै",a_filter_area:"क्षेत्र",a_filter_course:"पाठ्यक्रम",a_app_for:"का लागि आवेदन",a_their_history:"उनको सेवा इतिहास",a_decision:"निर्णय",a_send_decision:"निर्णय पठाउनुहोस्",a_reason_optional:"कारण (आवेदकलाई पठाइनेछ)",a_no_pending:"विचाराधीन आवेदन छैन। साधु! 🙏",
   co_teacher:"सह-शिक्षक",co_teacher_pair:"शिक्षक जोडी",co_teacher_confirmed:"✓ पुष्टि",co_teacher_pending:"पुष्टि बाँकी",no_co_teacher:"सह-शिक्षक अझै तोकिएको छैन",looking_for:"केन्द्रलाई चाहिएको",
-  brief_title:"पाठ्यक्रम-पूर्व विवरण",brief_sub:"आगमनअघि चाहिने सबै जानकारी",view_brief:"पाठ्यक्रम-पूर्व विवरण हेर्नुहोस् →",
+  brief_title:"शिविर-पूर्व विवरण",brief_sub:"आगमनअघि चाहिने सबै जानकारी",view_brief:"शिविर-पूर्व विवरण हेर्नुहोस् →",
   arrival:"आगमन",arrive_by:"कृपया यो समयभित्र आइपुग्नुहोस्",coordinator:"केन्द्र समन्वयक",call:"कल",
   students_expected:"अपेक्षित विद्यार्थी",students_split:"अनुमानित अनुपात",
   discourse_mode:"प्रवचन",chanting:"पाठ",
@@ -677,7 +677,7 @@ np:{home:"गृह",courses:"पाठ्यक्रम",applied:"आवेद
   ep_save:"परिवर्तनहरू बचत गर्नुहोस्",ep_saved:"✓ बचत भयो",ep_cancel:"रद्द",ep_back_profile:"प्रोफाइलमा फर्कनुहोस्",
   to_welcome:"स्वागत छ, शिक्षकज्यू",to_welcome_sub:"तालिका प्राथमिकताहरू सेट गर्न केही एक-पटकका प्रश्नहरू",
   to_step:"चरण",to_of:"मध्ये",to_continue:"जारी राख्नुहोस् →",to_prev:"← पछाडि",
-  to_q_langs:"तपाईं कुन भाषाहरूमा पाठ्यक्रम सञ्चालन गर्न सक्नुहुन्छ?",to_q_langs_sub:"प्रत्येकलाई मुख्य, माध्यमिक, वा पढाउँदिन भनेर चिन्ह लगाउनुहोस्",
+  to_q_langs:"तपाईं कुन भाषाहरूमा शिविर सञ्चालन गर्न सक्नुहुन्छ?",to_q_langs_sub:"प्रत्येकलाई मुख्य, माध्यमिक, वा पढाउँदिन भनेर चिन्ह लगाउनुहोस्",
   to_q_regions:"कहाँ यात्रा गर्न तयार हुनुहुन्छ?",to_q_regions_sub:"थप्न टैप गर्नुहोस्। पछि प्रोफाइलबाट क्रम मिलाउन सकिन्छ।",
   to_q_avail:"२०२६ का लागि आफ्ना उपलब्ध महिनाहरू चिन्ह लगाउनुहोस्",to_q_avail_sub:"तपाईं यो जुनसुकै बेला परिवर्तन गर्न सक्नुहुन्छ",
   to_q_note:"व्यवस्थापकले जान्नु पर्ने केही छ? (वैकल्पिक)",to_q_note_sub:"यात्रा प्राथमिकता, खानपान आवश्यकता, थप चाडपर्व रोकहरू",
@@ -688,7 +688,7 @@ np:{home:"गृह",courses:"पाठ्यक्रम",applied:"आवेद
   ad_full_name:"पूरा नाम",ad_gender:"लिङ्ग",ad_male_at:"पुरुष AT",ad_female_at:"महिला AT",
   ad_email:"इमेल (निमन्त्रणाका लागि)",ad_phone:"फोन (SMS निमन्त्रणा)",
   ad_year_auth:"प्राधिकरणको वर्ष",ad_home_region:"गृह क्षेत्र",
-  ad_authorizations:"पाठ्यक्रम प्राधिकरणहरू",ad_invite_via:"निमन्त्रणा मार्फत पठाउनुहोस्",ad_send_invite:"📨 निमन्त्रणा पठाउनुहोस्",
+  ad_authorizations:"शिविर प्राधिकरणहरू",ad_invite_via:"निमन्त्रणा मार्फत पठाउनुहोस्",ad_send_invite:"📨 निमन्त्रणा पठाउनुहोस्",
   ad_invited:"📨 निमन्त्रणा पठाइयो · पहिलो साइन-इन प्रतीक्षामा",ad_invite_success:"निमन्त्रणा पठाइयो",ad_invite_success_sub:"साइन-इन लिङ्क प्राप्त गर्नेछन्",
   s_stat_served:"सेवा गरेको",s_stat_centers:"नेपाल केन्द्रहरू",s_stat_upcoming:"आगामी",s_stat_eligible:"योग्य",s_stat_hours:"सेवा घण्टा",s_stat_years:"वर्ष"}};
 function useLang(){const l=useContext(LangCtx);return k=>T[l][k]||T.en[k]||k;}
@@ -835,17 +835,17 @@ const serverNotifs=[
     np:"प्रिय प्रिया जी,\n\nधम्म श्रृंगमा तपाईंको सेवा जुलाई ७ बाट सुरु हुन्छ। कृपया एपमा आगमन चेकलिस्ट हेर्नुहोस्।\n\nसाधु 🙏"},
   {id:3,type:"rejection",time:"3 days ago",read:true,center:"Dhamma Adhara",course:"Dhamma Adhara — Aug 10-Day",subj:"Application update — Dhamma Adhara",
     en:"Dear Priya Ji,\n\nThank you for offering to serve. The Compound area for Aug 2–13 is now fully booked. We will keep you in mind for future courses.\n\nIn Dhamma,\nDhamma Adhara",
-    np:"प्रिय प्रिया जी,\n\nसेवा गर्ने प्रस्तावका लागि धन्यवाद। अगस्ट २–१३ का लागि परिसर क्षेत्र पूर्ण भइसकेको छ। भविष्यका पाठ्यक्रमका लागि सम्झनेछौं।\n\nधम्ममा,\nधम्म आधार"},
+    np:"प्रिय प्रिया जी,\n\nसेवा गर्ने प्रस्तावका लागि धन्यवाद। अगस्ट २–१३ का लागि परिसर क्षेत्र पूर्ण भइसकेको छ। भविष्यका शिविरहरूका लागि सम्झनेछौं।\n\nधम्ममा,\nधम्म आधार"},
 ];
 
 /* Notifications addressed to a teacher (Ananda Ji) */
 const teacherNotifs=[
   {id:1,type:"assignment",time:"2 hours ago",read:false,center:"Dhamma Shringa",course:"Dhamma Shringa — Jul 10-Day",subj:"You have been assigned to teach",
     en:"Dear Bhikkhu Ananda Ji,\n\nWith great joy we confirm your assignment as Assistant Teacher at Dhamma Shringa for the 10-Day course Jul 7–18, 2026.\n\nYour co-teacher: Maya Shrestha (confirmed)\nCourse language: Nepali & English\nArrival: Jul 6 by 5:00 PM\n\nPlease review the Pre-Course Brief in the app for all arrival details and coordination information.\n\nSadhu! 🙏\nDhamma Shringa Management",
-    np:"प्रिय भिक्षु आनन्द जी,\n\nधम्म श्रृंगमा जुलाई ७–१८, २०२६ को १०-दिने पाठ्यक्रमका लागि सहायक शिक्षकको रूपमा तपाईंको नियुक्ति पुष्टि गर्न पाउँदा खुसी छौं।\n\nसह-शिक्षक: माया श्रेष्ठ (पुष्टि भएको)\nपाठ्यक्रम भाषा: नेपाली र अंग्रेजी\nआगमन: जुलाई ६ बेलुका ५:०० बजेसम्म\n\nकृपया एपमा पाठ्यक्रम-पूर्व विवरण हेर्नुहोस्।\n\nसाधु! 🙏\nधम्म श्रृंग व्यवस्थापन"},
+    np:"प्रिय भिक्षु आनन्द जी,\n\nधम्म श्रृंगमा जुलाई ७–१८, २०२६ को १०-दिने शिविरका लागि सहायक शिक्षकको रूपमा तपाईंको नियुक्ति पुष्टि गर्न पाउँदा खुसी छौं।\n\nसह-शिक्षक: माया श्रेष्ठ (पुष्टि भएको)\nशिविर भाषा: नेपाली र अंग्रेजी\nआगमन: जुलाई ६ बेलुका ५:०० बजेसम्म\n\nकृपया एपमा शिविर-पूर्व विवरण हेर्नुहोस्।\n\nसाधु! 🙏\nधम्म श्रृंग व्यवस्थापन"},
   {id:2,type:"reminder",time:"Yesterday",read:false,center:"Dhamma Shringa",course:"Pre-arrival reminder",subj:"Reminder: course begins in 2 weeks",
     en:"Dear Ananda Ji,\n\nYour 10-Day course at Dhamma Shringa begins on July 7. Please review the arrival checklist and coordinate with your co-teacher.\n\nSadhu 🙏",
-    np:"प्रिय आनन्द जी,\n\nधम्म श्रृंगमा तपाईंको १०-दिने पाठ्यक्रम जुलाई ७ बाट सुरु हुन्छ। कृपया आगमन चेकलिस्ट र सह-शिक्षकसँग समन्वय गर्नुहोस्।\n\nसाधु 🙏"},
+    np:"प्रिय आनन्द जी,\n\nधम्म श्रृंगमा तपाईंको १०-दिने शिविर जुलाई ७ बाट सुरु हुन्छ। कृपया आगमन चेकलिस्ट र सह-शिक्षकसँग समन्वय गर्नुहोस्।\n\nसाधु 🙏"},
   {id:3,type:"update",time:"3 days ago",read:true,center:"Dhamma Pokhara",course:"Dhamma Pokhara — Aug 10-Day",subj:"Course dates updated",
     en:"Dear Ananda Ji,\n\nPlease note that the August course at Dhamma Pokhara has been rescheduled from Aug 2–13 to Aug 5–16. Your assignment remains confirmed.\n\nIn Dhamma,\nDhamma Pokhara"},
 ];
@@ -1180,7 +1180,7 @@ function CourseBrief({nav,course}){
     {icon:"🧣",en:"Shawl (mornings cold even in summer at altitude)",                                np:"शाल (उचाइमा बिहान चिसो हुन्छ)"},
     {icon:"🪑",en:"AT seat cushion / zafu (your own preferred height)",                              np:"AT आसन / जाफू (आफ्नो उचाइ अनुसार)"},
     {icon:"🆔",en:"Citizenship / passport copy + 2 passport photos",                                 np:"नागरिकता / राहदानी प्रतिलिपि + २ पासपोर्ट फोटो"},
-    {icon:"💊",en:"Personal medication for full course duration",                                    np:"पाठ्यक्रमको पूरा अवधिको लागि व्यक्तिगत औषधि"},
+    {icon:"💊",en:"Personal medication for full course duration",                                    np:"शिविरको पूरा अवधिको लागि व्यक्तिगत औषधि"},
     {icon:"🔦",en:"Flashlight (load-shedding still happens at remote centers)",                      np:"टर्च (दुर्गम केन्द्रमा बिजुली कटौती हुन्छ)"},
     {icon:"📿",en:"Personal mala (optional) and notes from previous AT manuals",                     np:"व्यक्तिगत माला (वैकल्पिक) र अघिल्लो AT पुस्तिकाका टिप्पणी"},
   ];
@@ -1210,7 +1210,7 @@ function CourseBrief({nav,course}){
         <div style={{fontSize:11,color:"var(--tx3)",fontWeight:600,textTransform:"uppercase",letterSpacing:".05em"}}>{t("arrive_by")}</div>
         <div style={{fontSize:17,fontWeight:800,color:"var(--fo)",marginTop:3}}>{c.arrivalDate} · {c.arrivalTime}</div>
         <div style={{fontSize:11.5,color:"var(--tx2)",marginTop:4,lineHeight:1.45}}>
-          {lang==="np"?"पाठ्यक्रम औपचारिक रूपमा साँझ खुल्छ। कृपया भोजन, परिचय र समूह बैठकका लागि समयमै आइपुग्नुहोस्।"
+          {lang==="np"?"शिविर औपचारिक रूपमा साँझ खुल्छ। कृपया भोजन, परिचय र समूह बैठकका लागि समयमै आइपुग्नुहोस्।"
                      :"Course formally opens in the evening. Please arrive in time for dinner, introductions, and the AT briefing."}
         </div>
       </div>
@@ -1559,7 +1559,7 @@ function EditProfile({nav}){
           <div style={{fontSize:18}}>🔒</div>
           <div style={{flex:1,fontSize:11.5,color:"var(--tx2)",lineHeight:1.5}}>
             {lang==="np"
-              ?"नाम, लिङ्ग, पाठ्यक्रम प्राधिकरण र प्राधिकरणको वर्ष व्यवस्थापकद्वारा सेट गरिएको छ। परिवर्तनका लागि क्षेत्रीय व्यवस्थापकलाई सम्पर्क गर्नुहोस्।"
+              ?"नाम, लिङ्ग, शिविर प्राधिकरण र प्राधिकरणको वर्ष व्यवस्थापकद्वारा सेट गरिएको छ। परिवर्तनका लागि क्षेत्रीय व्यवस्थापकलाई सम्पर्क गर्नुहोस्।"
               :"Name, gender, course authorizations, and authorization year are set by your administrator. Contact your Regional Admin for changes."}
           </div>
         </div>
@@ -1629,10 +1629,10 @@ function EditProfile({nav}){
           [lang==="np"?"लिङ्ग":"Gender",lang==="np"?"पुरुष AT":"Male AT"],
           [t("ep_title"),"—"],
           [lang==="np"?"प्राधिकरणको वर्ष":"Year Authorized","2014"],
-          [lang==="np"?"पाठ्यक्रम प्राधिकरण":"Course Authorizations","10-Day, Satipatthana, Children's, Teen, Executive"],
+          [lang==="np"?"शिविर प्राधिकरण":"Course Authorizations","10-Day, Satipatthana, Children's, Teen, Executive"],
         ].slice(0,2).concat([
           [lang==="np"?"प्राधिकरणको वर्ष":"Year Authorized","2014"],
-          [lang==="np"?"पाठ्यक्रम प्राधिकरण":"Course Authorizations","5 types"],
+          [lang==="np"?"शिविर प्राधिकरण":"Course Authorizations","5 types"],
         ]).map(([k,v],i)=>(
           <div key={i} style={{display:"flex",justifyContent:"space-between",padding:"8px 0",borderBottom:i<3?"1px dashed var(--bd)":"none"}}>
             <span style={{fontSize:12,color:"var(--tx3)",display:"flex",alignItems:"center",gap:5}}>🔒 {k}</span>
@@ -1715,7 +1715,7 @@ function TeacherOnboard({nav,onToggleLang}){
           </div>
           {[
             ["👤",lang==="np"?"नाम र लिङ्ग":"Name & Gender","Bhikkhu Ananda · Male AT"],
-            ["🎓",lang==="np"?"पाठ्यक्रम प्राधिकरण":"Course Authorizations","10-Day, Satipatthana, Children's, Teen, Executive"],
+            ["🎓",lang==="np"?"शिविर प्राधिकरण":"Course Authorizations","10-Day, Satipatthana, Children's, Teen, Executive"],
             ["📅",lang==="np"?"प्राधिकरणको वर्ष":"Authorized Since","2014"],
             ["🏠",lang==="np"?"गृह क्षेत्र":"Home Region","Kathmandu Valley · Nepal 🇳🇵"],
           ].map(([ic,k,v])=>(
@@ -2361,7 +2361,7 @@ function AdminCal({nav}){
           );})}
         </div>
       </div>
-      <div className="sph" style={{marginTop:14}}>{ev.length} {lang==="np"?"पाठ्यक्रमहरू":"courses in"} {lang==="np"?mnNp[mo]:mn[mo]}</div>
+      <div className="sph" style={{marginTop:14}}>{ev.length} {lang==="np"?"शिविरहरू":"courses in"} {lang==="np"?mnNp[mo]:mn[mo]}</div>
       {ev.map((c,i)=>(
         <div key={i} className="card" style={{borderLeft:`4px solid ${c.color}`}}>
           <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start"}}>
@@ -2775,7 +2775,7 @@ function ServerProfile({nav,onToggleLang}){
           <div style={{flex:1}}>
             <div style={{fontSize:20,fontWeight:800,color:"white"}}>Priya Thapa</div>
             <div style={{fontSize:12.5,color:"rgba(255,255,255,.75)"}}>{t("s_dhamma_server")} · Nepal 🇳🇵</div>
-            <div style={{fontSize:11.5,color:"rgba(255,255,255,.6)"}}>{t("s_old_student")} · 2015 · 12 {lang==="np"?"पाठ्यक्रम":"courses"}</div>
+            <div style={{fontSize:11.5,color:"rgba(255,255,255,.6)"}}>{t("s_old_student")} · 2015 · 12 {lang==="np"?"शिविर":"courses"}</div>
           </div>
           <div onClick={onToggleLang} style={{background:"rgba(255,255,255,.18)",color:"white",padding:"4px 11px",borderRadius:20,fontSize:10.5,fontWeight:700,cursor:"pointer",border:"1px solid rgba(255,255,255,.3)",backdropFilter:"blur(10px)",flexShrink:0}}>🌐 {t("lang_toggle")}</div>
         </div>
@@ -3014,7 +3014,7 @@ function ServerCourseDetail({nav,course}){
       <div className="card" style={{margin:"0 18px"}}>
         <div style={{fontSize:13,color:"var(--tx2)",lineHeight:1.55}}>
           {lang==="np"
-            ? "यो "+c.days+"-दिने पाठ्यक्रममा सेवा गर्ने अवसर। साधकहरूको सेवामा तपाईंको योगदानले धम्मलाई फैलाउँछ।"
+            ? "यो "+c.days+"-दिने शिविरमा सेवा गर्ने अवसर। साधकहरूको सेवामा तपाईंको योगदानले धम्मलाई फैलाउँछ।"
             : "Serve this "+c.days+"-day course at "+c.center+". Servers practice meditation alongside students while attending to their needs in selected areas."}
         </div>
       </div>
@@ -3080,7 +3080,7 @@ function ServerAppDetail({nav,app}){
     {icon:"🩴",en:"Closed shoes for outdoor / kitchen",np:"बाहिरी / भान्साका लागि बन्द जुत्ता"},
     {icon:"🔦",en:"Flashlight or phone torch",np:"टर्च वा मोबाइल टर्च"},
     {icon:"💊",en:"Personal medications (full course supply)",np:"व्यक्तिगत औषधि (पूरा अवधिको)"},
-    {icon:"🚫",en:"NO phone use during course (will be deposited)",np:"पाठ्यक्रममा फोन प्रयोग नहुने (जम्मा गरिनेछ)"},
+    {icon:"🚫",en:"NO phone use during course (will be deposited)",np:"शिविरमा फोन प्रयोग नहुने (जम्मा गरिनेछ)"},
   ];
   if(withdrawn){
     return(
@@ -3301,7 +3301,7 @@ function TeacherNotifs({nav}){
         {n.type==="assignment"&&(
           <div style={{padding:"6px 18px"}}>
             <button onClick={()=>{setOpen(null);nav("brief",myCourses[0]);}} className="btn pr">
-              📋 {lang==="np"?"पाठ्यक्रम विवरण हेर्नुहोस्":"View Course Brief"}
+              📋 {lang==="np"?"शिविर विवरण हेर्नुहोस्":"View Course Brief"}
             </button>
           </div>
         )}
@@ -3379,7 +3379,7 @@ function AdminServerInbox({nav}){
             <div style={{width:50,height:50,borderRadius:14,background:a.g==="F"?"#F3DDF0":"#D6E5F0",display:"flex",alignItems:"center",justifyContent:"center",fontSize:22,flexShrink:0}}>{a.g==="F"?"👩":"👨"}</div>
             <div style={{flex:1}}>
               <div style={{fontSize:18,fontWeight:800}}>{a.name}</div>
-              <div style={{fontSize:12,color:"var(--tx2)"}}>{a.courses} {lang==="np"?"पाठ्यक्रम सेवा":"courses served"} · {lang==="np"?"अघिल्लो":"last"}: {a.last}</div>
+              <div style={{fontSize:12,color:"var(--tx2)"}}>{a.courses} {lang==="np"?"शिविर सेवा":"courses served"} · {lang==="np"?"अघिल्लो":"last"}: {a.last}</div>
             </div>
           </div>
         </div>
@@ -3403,7 +3403,7 @@ function AdminServerInbox({nav}){
         <div className="sph">📖 {t("a_their_history")}</div>
         <div className="card" style={{margin:"0 18px"}}>
           <div style={{display:"flex",gap:10,marginBottom:9}}>
-            {[[a.courses,lang==="np"?"पाठ्यक्रम":"Courses"],[a.last,lang==="np"?"अघिल्लो":"Last"],[a.g==="F"?"♀":"♂",lang==="np"?"लिङ्ग":"Gender"]].map(([n,l],i)=>(
+            {[[a.courses,lang==="np"?"शिविर":"Courses"],[a.last,lang==="np"?"अघिल्लो":"Last"],[a.g==="F"?"♀":"♂",lang==="np"?"लिङ्ग":"Gender"]].map(([n,l],i)=>(
               <div key={i} style={{flex:1,background:"var(--cr)",borderRadius:11,padding:"8px 4px",textAlign:"center"}}>
                 <div style={{fontSize:13.5,fontWeight:800,color:"var(--bl)"}}>{n}</div>
                 <div style={{fontSize:9.5,color:"var(--tx3)",marginTop:1}}>{l}</div>
@@ -3475,7 +3475,7 @@ function AdminServerInbox({nav}){
                 <div style={{fontSize:14,fontWeight:700}}>{a.name}</div>
                 <div style={{fontSize:10.5,color:"var(--tx3)",flexShrink:0}}>{a.applied}</div>
               </div>
-              <div style={{fontSize:11.5,color:"var(--tx2)",marginTop:1}}>{a.courses} {lang==="np"?"पाठ्यक्रम":"courses"} · {a.last}</div>
+              <div style={{fontSize:11.5,color:"var(--tx2)",marginTop:1}}>{a.courses} {lang==="np"?"शिविर":"courses"} · {a.last}</div>
               <div style={{fontSize:11.5,color:"var(--bl)",marginTop:3,fontWeight:600}}>{a.course}</div>
             </div>
           </div>
