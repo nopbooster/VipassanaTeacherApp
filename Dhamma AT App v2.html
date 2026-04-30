@@ -838,6 +838,18 @@ const serverNotifs=[
     np:"प्रिय प्रिया जी,\n\nसेवा गर्ने प्रस्तावका लागि धन्यवाद। अगस्ट २–१३ का लागि परिसर क्षेत्र पूर्ण भइसकेको छ। भविष्यका पाठ्यक्रमका लागि सम्झनेछौं।\n\nधम्ममा,\nधम्म आधार"},
 ];
 
+/* Notifications addressed to a teacher (Ananda Ji) */
+const teacherNotifs=[
+  {id:1,type:"assignment",time:"2 hours ago",read:false,center:"Dhamma Shringa",course:"Dhamma Shringa — Jul 10-Day",subj:"You have been assigned to teach",
+    en:"Dear Bhikkhu Ananda Ji,\n\nWith great joy we confirm your assignment as Assistant Teacher at Dhamma Shringa for the 10-Day course Jul 7–18, 2026.\n\nYour co-teacher: Maya Shrestha (confirmed)\nCourse language: Nepali & English\nArrival: Jul 6 by 5:00 PM\n\nPlease review the Pre-Course Brief in the app for all arrival details and coordination information.\n\nSadhu! 🙏\nDhamma Shringa Management",
+    np:"प्रिय भिक्षु आनन्द जी,\n\nधम्म श्रृंगमा जुलाई ७–१८, २०२६ को १०-दिने पाठ्यक्रमका लागि सहायक शिक्षकको रूपमा तपाईंको नियुक्ति पुष्टि गर्न पाउँदा खुसी छौं।\n\nसह-शिक्षक: माया श्रेष्ठ (पुष्टि भएको)\nपाठ्यक्रम भाषा: नेपाली र अंग्रेजी\nआगमन: जुलाई ६ बेलुका ५:०० बजेसम्म\n\nकृपया एपमा पाठ्यक्रम-पूर्व विवरण हेर्नुहोस्।\n\nसाधु! 🙏\nधम्म श्रृंग व्यवस्थापन"},
+  {id:2,type:"reminder",time:"Yesterday",read:false,center:"Dhamma Shringa",course:"Pre-arrival reminder",subj:"Reminder: course begins in 2 weeks",
+    en:"Dear Ananda Ji,\n\nYour 10-Day course at Dhamma Shringa begins on July 7. Please review the arrival checklist and coordinate with your co-teacher.\n\nSadhu 🙏",
+    np:"प्रिय आनन्द जी,\n\nधम्म श्रृंगमा तपाईंको १०-दिने पाठ्यक्रम जुलाई ७ बाट सुरु हुन्छ। कृपया आगमन चेकलिस्ट र सह-शिक्षकसँग समन्वय गर्नुहोस्।\n\nसाधु 🙏"},
+  {id:3,type:"update",time:"3 days ago",read:true,center:"Dhamma Pokhara",course:"Dhamma Pokhara — Aug 10-Day",subj:"Course dates updated",
+    en:"Dear Ananda Ji,\n\nPlease note that the August course at Dhamma Pokhara has been rescheduled from Aug 2–13 to Aug 5–16. Your assignment remains confirmed.\n\nIn Dhamma,\nDhamma Pokhara"},
+];
+
 /* Pending server applicants (admin view) */
 const serverApplicants=[
   {id:1,name:"Suman Karki",     g:"M",courses:5, last:"Jan 2026",areas:["kitchen","compound"],         partial:false,days:null,        applied:"2 days ago",course:"Dhamma Shringa — Jul 10-Day",  note:"Local · drives own vehicle. Available all 11 days."},
@@ -3258,6 +3270,85 @@ function ServerNotifs({nav}){
   );
 }
 
+/* ── TEACHER NOTIFICATIONS ── */
+function TeacherNotifs({nav}){
+  const t=useLang();
+  const lang=useContext(LangCtx);
+  const [open,setOpen]=useState(null);
+  const icon=ty=>ty==="assignment"?"📋":ty==="reminder"?"⏰":ty==="update"?"🔄":"🔔";
+  const color=ty=>ty==="assignment"?"var(--fo)":ty==="reminder"?"#9B6B14":ty==="update"?"var(--bl)":"var(--tx3)";
+  if(open){
+    const n=open;
+    return(
+      <div className="screen">
+        <SBar/>
+        <div style={{padding:"56px 18px 14px",background:"var(--card)"}}>
+          <div onClick={()=>setOpen(null)} style={{fontSize:13,color:"var(--sf)",fontWeight:600,cursor:"pointer",marginBottom:8,display:"flex",alignItems:"center",gap:4}}>
+            <Icons.Back size={18} color="var(--sf)"/>{lang==="np"?"पछाडि":"Back"}
+          </div>
+          <div style={{display:"flex",gap:11,alignItems:"flex-start"}}>
+            <div style={{width:46,height:46,borderRadius:13,background:color(n.type)+"22",display:"flex",alignItems:"center",justifyContent:"center",fontSize:22,flexShrink:0}}>{icon(n.type)}</div>
+            <div style={{flex:1}}>
+              <div style={{fontSize:16,fontWeight:800,lineHeight:1.3}}>{n.subj}</div>
+              <div style={{fontSize:12,color:"var(--tx3)",marginTop:3}}>{n.center} · {n.time}</div>
+            </div>
+          </div>
+        </div>
+        <div style={{height:8,background:"var(--cr)"}}/>
+        <div className="card" style={{margin:14,whiteSpace:"pre-wrap",lineHeight:1.6,fontSize:13.5,color:"var(--tx)"}}>
+          {lang==="np"?n.np:n.en}
+        </div>
+        {n.type==="assignment"&&(
+          <div style={{padding:"6px 18px"}}>
+            <button onClick={()=>{setOpen(null);nav("brief",myCourses[0]);}} className="btn pr">
+              📋 {lang==="np"?"पाठ्यक्रम विवरण हेर्नुहोस्":"View Course Brief"}
+            </button>
+          </div>
+        )}
+        <div style={{height:20}}/>
+      </div>
+    );
+  }
+  return(
+    <div className="screen">
+      <SBar/>
+      <div style={{padding:"56px 18px 14px",background:"var(--card)"}}>
+        <div style={{fontSize:26,fontWeight:800}}>{t("notifs")}</div>
+        <div style={{fontSize:13,color:"var(--tx2)",marginTop:2}}>
+          {teacherNotifs.filter(n=>!n.read).length} {lang==="np"?"नयाँ":"new"} · {teacherNotifs.length} {lang==="np"?"कुल":"total"}
+        </div>
+      </div>
+      <div style={{height:8,background:"var(--cr)"}}/>
+      {teacherNotifs.map(n=>{
+        const courseInfo = myCourses.find(c=>c.center.includes(n.center.split(" ")[0]));
+        return (
+          <div key={n.id} className="card c-ptr" onClick={()=>setOpen(n)}
+            style={{borderLeft:"4px solid "+color(n.type),background:n.read?"var(--card)":"var(--fol)"}}>
+            <div style={{display:"flex",gap:11,alignItems:"flex-start"}}>
+              <div style={{width:38,height:38,borderRadius:11,background:color(n.type)+"22",display:"flex",alignItems:"center",justifyContent:"center",fontSize:18,flexShrink:0}}>{icon(n.type)}</div>
+              <div style={{flex:1,minWidth:0}}>
+                <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",gap:6}}>
+                  <div style={{fontSize:13.5,fontWeight:n.read?600:800,color:"var(--tx)",lineHeight:1.3}}>{n.subj}</div>
+                  {!n.read&&<div style={{width:8,height:8,borderRadius:"50%",background:"var(--fo)",flexShrink:0,marginTop:5}}/>}
+                </div>
+                <div style={{fontSize:11.5,color:"var(--tx3)",marginTop:2}}>{n.course}</div>
+                <div style={{fontSize:11,color:"var(--tx3)",marginTop:1}}>{n.time}</div>
+                {n.type==="assignment"&&courseInfo&&(
+                  <div style={{marginTop:8,paddingTop:8,borderTop:"1px dashed var(--bd)"}}>
+                    <div style={{fontSize:11,color:"var(--fo)",fontWeight:700}}>✓ {lang==="np"?"पुष्टि भएको":"Confirmed"}</div>
+                    <div style={{fontSize:11,color:"var(--tx2)"}}>📅 {courseInfo.dates} · 🛬 {courseInfo.arrivalDate}</div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        );
+      })}
+      <div style={{height:20}}/>
+    </div>
+  );
+}
+
 /* ── ADMIN SERVER INBOX (pending applicant review) ── */
 function AdminServerInbox({nav}){
   const t=useLang();
@@ -3557,11 +3648,17 @@ function AdminServerBoard({nav}){
 /* ── NAVBARS ── */
 function TNav({active,nav}){
   const t=useLang();
-  const tabs=[{id:"home",Icon:Icons.Home,l:t("home")},{id:"courses",Icon:Icons.List,l:t("courses")},{id:"applications",Icon:Icons.Inbox,l:t("applied")},{id:"profile",Icon:Icons.Person,l:t("profile")}];
+  const unread=teacherNotifs.filter(n=>!n.read).length;
+  const tabs=[{id:"home",Icon:Icons.Home,l:t("home")},{id:"courses",Icon:Icons.List,l:t("courses")},{id:"applications",Icon:Icons.Inbox,l:t("applied")},{id:"teacherNotifs",Icon:Icons.Bell,l:t("notifs"),badge:unread},{id:"profile",Icon:Icons.Person,l:t("profile")}];
   return(
     <div className="bnav">{tabs.map(tb=>(
-      <div key={tb.id} className={`ntab ${active===tb.id?"on":""}`} onClick={()=>nav(tb.id)}>
+      <div key={tb.id} className={`ntab ${active===tb.id?"on":""}`} onClick={()=>nav(tb.id)} style={{position:"relative"}}>
         <div className="nicon"><tb.Icon size={22} active={active===tb.id} accent="var(--sf)"/></div>
+        {tb.badge>0&&(
+          <div style={{position:"absolute",top:4,right:"50%",marginRight:-17,minWidth:15,height:15,padding:"0 4px",
+            background:"var(--ur)",borderRadius:8,display:"flex",alignItems:"center",justifyContent:"center",
+            fontSize:9,fontWeight:800,color:"white",border:"1.5px solid white"}}>{tb.badge}</div>
+        )}
         <span className="nlbl">{tb.l}</span>
       </div>
     ))}</div>
@@ -3669,6 +3766,7 @@ function Phone({label,initialScreen,accent}){
             {scr==="profile"     &&<Profile nav={nav} onToggleLang={toggleLang}/>}
             {scr==="editProfile" &&<EditProfile nav={nav}/>}
             {scr==="teacherOnboard"&&<TeacherOnboard nav={nav} onToggleLang={toggleLang}/>}
+            {scr==="teacherNotifs"&&<TeacherNotifs nav={nav}/>}
             {scr==="adminDash"   &&<AdminDash nav={nav}/>}
             {scr==="adminInbox"  &&<AdminInbox nav={nav}/>}
             {scr==="adminDir"    &&<AdminDir nav={nav}/>}
