@@ -1131,7 +1131,7 @@ function Applications({nav}){
             <div><div style={{fontSize:15,fontWeight:700}}>{a.center}</div><div style={{fontSize:12.5,color:"var(--tx2)"}}>{a.type} · {a.dates}</div><div style={{fontSize:11,color:"var(--tx3)",marginTop:2}}>Applied {a.applied}</div></div>
             <span className={`spill ${sl[a.status]}`}>{lb[a.status]}</span>
           </div>
-          {[{l:t("applied_lbl")||"Applied",d:true,a:false},{l:"Under Review",d:a.status!=="pending",a:a.status==="pending"},{l:a.status==="approved"?"Confirmed ✓":a.status==="rejected"?"Not Selected":"Awaiting Decision",d:a.status==="approved",a:false,r:a.status==="rejected"}].map((s,i,arr)=>(
+          {[{l:"Applied",d:true,a:false},{l:"Under Review",d:a.status!=="pending",a:a.status==="pending"},{l:a.status==="approved"?"Confirmed ✓":a.status==="rejected"?"Not Selected":"Awaiting Decision",d:a.status==="approved",a:false,r:a.status==="rejected"}].map((s,i,arr)=>(
             <div key={s.l} className="tl-item">
               <div style={{display:"flex",flexDirection:"column",alignItems:"center"}}>
                 <div className={`tl-dot ${s.d?"done":s.a?"act":"pend"}`} style={s.r?{background:"var(--ur)"}:{}}/>
