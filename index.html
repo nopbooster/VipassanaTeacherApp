@@ -203,9 +203,11 @@
     // Generate QR code using QR Server API
     // Note: QR codes can only open URLs, they cannot directly install apps
     // The page will then show platform-specific install instructions
-    const currentUrl = encodeURIComponent(window.location.href);
+    const ngrokUrl = "https://1c60-2400-1a00-4b63-d7dd-e127-a17f-ee3b-2981.ngrok-free.app";
+    const encodedUrl = encodeURIComponent(ngrokUrl);
     document.getElementById('qrcode').innerHTML = 
-      '<img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=' + currentUrl + '" width="180" height="180" alt="QR Code" style="border-radius:8px;">';
+      '<img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=' + encodedUrl + '" width="180" height="180" alt="QR Code" style="border-radius:8px;">';
+    document.getElementById('url').textContent = ngrokUrl;
   </script>
 </body>
 </html>
