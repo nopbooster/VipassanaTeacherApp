@@ -3743,11 +3743,11 @@ function Phone({label,initialScreen,accent}){
 
   const demoPrev=useCallback(()=>{if(!demo)return;const{flow,step}=demo;if(step<=0)return;setDemo({flow,step:step-1});},[demo]);
 
-  const tScr=["home","courses","detail","applications","profile","brief","editProfile"];
+  const tScr=["home","courses","detail","applications","profile","brief","editProfile","teacherNotifs"];
   const aScr=["adminDash","adminInbox","adminDir","adminReview","adminAuto","adminCal","adminNotifs","adminServerBoard","adminServerInbox"];
   const sScr=["serverDash","serverCourses","serverCourseDetail","serverApply","serverApps","serverAppDetail","serverNotifs","serverProfile","serverEditProfile"];
   const isTch=tScr.includes(scr);const isAdm=aScr.includes(scr);const isSrv=sScr.includes(scr);
-  const tTab=["courses","detail"].includes(scr)?"courses":scr==="brief"?(param&&param.back==="applications"?"applications":"home"):scr==="editProfile"?"profile":scr;
+  const tTab=["courses","detail"].includes(scr)?"courses":scr==="brief"?(param&&param.back==="applications"?"applications":"home"):scr==="editProfile"?"profile":scr==="teacherNotifs"?"teacherNotifs":scr;
   const aTab=["adminReview","adminNotifs"].includes(scr)?scr.includes("Notif")?"adminDash":"adminInbox":(scr==="adminServerInbox"?"adminServerBoard":scr);
   const sTab=scr==="serverCourseDetail"||scr==="serverApply"?"serverCourses":scr==="serverAppDetail"?"serverApps":scr;
 
