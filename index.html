@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#D4760E">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Dhamma AT">
+  <meta name="description" content="Vipassana Teacher and Server Scheduling App for Nepal Centers">
+  <title>Dhamma AT - Vipassana Teacher Scheduling</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/icon-192x192.png.svg">
+  <link rel="icon" type="image/svg+xml" href="icons/icon-192x192.png.svg">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #D4760E 0%, #9B6B14 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      padding: 20px;
+    }
+    .logo {
+      width: 120px;
+      height: 120px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 60px;
+      margin-bottom: 24px;
+      backdrop-filter: blur(10px);
+      border: 2px solid rgba(255,255,255,0.2);
+    }
+    h1 { font-size: 28px; font-weight: 700; margin-bottom: 8px; text-align: center; }
+    p { font-size: 16px; opacity: 0.9; text-align: center; margin-bottom: 32px; max-width: 320px; line-height: 1.5; }
+    .install-btn {
+      background: white;
+      color: #D4760E;
+      border: none;
+      padding: 16px 32px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 16px;
+      width: 100%;
+      max-width: 280px;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .install-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,0.2); }
+    .open-btn {
+      background: transparent;
+      color: white;
+      border: 2px solid rgba(255,255,255,0.4);
+      padding: 14px 32px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      width: 100%;
+      max-width: 280px;
+      text-align: center;
+    }
+    .qr-section {
+      margin-top: 40px;
+      background: rgba(255,255,255,0.1);
+      padding: 20px;
+      border-radius: 16px;
+      text-align: center;
+    }
+    .qr-code {
+      width: 200px;
+      height: 200px;
+      background: white;
+      border-radius: 12px;
+      margin: 0 auto 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #333;
+      font-size: 12px;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="logo">🧘</div>
+  <h1>Dhamma AT</h1>
+  <p>Vipassana Teacher & Server Scheduling for Nepal Centers 🇳🇵</p>
+  
+  <button id="installBtn" class="install-btn hidden">📲 Install App</button>
+  <a href="Dhamma AT App v2.html" class="open-btn">Open Prototype →</a>
+  
+  <div class="qr-section">
+    <div style="font-size: 14px; opacity: 0.9; margin-bottom: 8px;">📱 Scan to open on mobile</div>
+    <div class="qr-code" id="qrcode">QR Loading...</div>
+    <div style="font-size: 12px; opacity: 0.7;">Or visit: <span id="url"></span></div>
+  </div>
+
+  <script>
+    // Register Service Worker
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js')
+        .then(reg => console.log('SW registered'))
+        .catch(err => console.log('SW error:', err));
+    }
+
+    // Show current URL
+    document.getElementById('url').textContent = window.location.href;
+
+    // Install prompt
+    let deferredPrompt;
+    const installBtn = document.getElementById('installBtn');
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.classList.remove('hidden');
+    });
+
+    installBtn.addEventListener('click', async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') {
+          installBtn.textContent = '✓ Installed!';
+        }
+        deferredPrompt = null;
+      }
+    });
+
+    // Generate simple QR placeholder
+    document.getElementById('qrcode').innerHTML = 
+      '<div style="padding:20px;text-align:center;color:#666">QR Code<br>(Deploy to generate)</div>';
+  </script>
+</body>
+</html>
